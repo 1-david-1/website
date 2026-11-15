@@ -1355,7 +1355,7 @@
       const kind = obj.dataset.skyObj, title = obj.dataset.title, text = obj.dataset.text;
       const s = stage.getBoundingClientRect(), r = obj.getBoundingClientRect();
       const tw = kind === 'sun'
-        ? (narrow() ? s.width * 1.5 : Math.min(s.height * 1.1, 900))
+        ? (narrow() ? s.width * .8 : Math.min(window.innerHeight * .5, 440)) / parseFloat(obj.dataset.body)
         : (narrow() ? s.width * 1.25 : Math.min(s.width * .58, 840));
       stage.style.setProperty('--tw', tw + 'px');
       stage.dataset.active = kind;
@@ -1364,12 +1364,15 @@
       fadeOut.forEach(el => el.setAttribute('inert', ''));
 
       obj.classList.add('is-active');
-      /* Ziel: Mittelpunkt von Sonnenscheibe bzw. Wolkenkörper liegt in der Himmelsmitte */
-      const k = tw / r.width;
-      const fx = parseFloat(obj.dataset.cx || '.5'), fy = parseFloat(obj.dataset.cy || '.5');
+      /* Ziel: der freie Textbereich des Objekts (data-box) liegt in der Himmelsmitte */
+      const k = tw / r.width, th = r.height * k;
+      const [bx0, by0, bx1, by1] = obj.dataset.box.split(',').map(Number);
+      const fx = (bx0 + bx1) / 2, fy = (by0 + by1) / 2;
       obj.style.setProperty('--dx', (s.left + s.width / 2 - (r.left + r.width / 2) - (fx - .5) * tw) + 'px');
-      obj.style.setProperty('--dy', (s.top + s.height / 2 - (r.top + r.height / 2) - (fy - .5) * r.height * k) + 'px');
+      obj.style.setProperty('--dy', (s.top + s.height / 2 - (r.top + r.height / 2) - (fy - .5) * th) + 'px');
       obj.style.setProperty('--k', k);
+      const pad = .05;   /* kleiner Abstand zum Rand des freien Bereichs */
+      const boxW = (bx1 - bx0) * tw * (1 - 2 * pad), boxH = (by1 - by0) * th * (1 - 2 * pad);
       objs.filter(o => o !== obj).forEach(o => {
         const rr = o.getBoundingClientRect();
         const left = rr.left + rr.width / 2 < s.left + s.width / 2;
@@ -1383,6 +1386,13 @@
 
       /* Text vorbereiten, damit die Größe von Anfang an feststeht */
       const myToken = token;
+      reveal.style.setProperty('--rw', boxW + 'px');
+      rvTitle.textContent = title; rvText.textContent = text;
+      let fs = narrow() ? 15 : Math.min(19, Math.max(14, window.innerWidth * .0125));
+      reveal.style.setProperty('--rfs', fs + 'px');
+      for (let i = 0; i < 40 && fs > 10 && reveal.getBoundingClientRect().height > boxH; i++) {
+        fs -= .5; reveal.style.setProperty('--rfs', fs + 'px');   /* Schrift verkleinern, bis alles ins Feld passt */
+      }
       const tWords = build(rvTitle, title), pWords = build(rvText, text);
       const cy = s.top + s.height / 2;
       if (cy < window.innerHeight * .25 || cy > window.innerHeight * .75) {
