@@ -1355,8 +1355,8 @@
       const kind = obj.dataset.skyObj, title = obj.dataset.title, text = obj.dataset.text;
       const s = stage.getBoundingClientRect(), r = obj.getBoundingClientRect();
       const tw = kind === 'sun'
-        ? (narrow() ? s.width * 1.5 : Math.min(s.height * .95, 840))
-        : (narrow() ? s.width * 1.25 : Math.min(s.width * .52, 780));
+        ? (narrow() ? s.width * 1.5 : Math.min(s.height * 1.1, 900))
+        : (narrow() ? s.width * 1.25 : Math.min(s.width * .58, 840));
       stage.style.setProperty('--tw', tw + 'px');
       stage.dataset.active = kind;
       stage.classList.add('is-detail');
@@ -1364,9 +1364,12 @@
       fadeOut.forEach(el => el.setAttribute('inert', ''));
 
       obj.classList.add('is-active');
-      obj.style.setProperty('--dx', (s.left + s.width / 2 - (r.left + r.width / 2)) + 'px');
-      obj.style.setProperty('--dy', (s.top + s.height / 2 - (r.top + r.height / 2)) + 'px');
-      obj.style.setProperty('--k', tw / r.width);
+      /* Ziel: Mittelpunkt von Sonnenscheibe bzw. Wolkenkörper liegt in der Himmelsmitte */
+      const k = tw / r.width;
+      const fx = parseFloat(obj.dataset.cx || '.5'), fy = parseFloat(obj.dataset.cy || '.5');
+      obj.style.setProperty('--dx', (s.left + s.width / 2 - (r.left + r.width / 2) - (fx - .5) * tw) + 'px');
+      obj.style.setProperty('--dy', (s.top + s.height / 2 - (r.top + r.height / 2) - (fy - .5) * r.height * k) + 'px');
+      obj.style.setProperty('--k', k);
       objs.filter(o => o !== obj).forEach(o => {
         const rr = o.getBoundingClientRect();
         const left = rr.left + rr.width / 2 < s.left + s.width / 2;
@@ -1428,7 +1431,7 @@
       hit.addEventListener('click', () => { if (state === 'rest') open(o); else back(); });
       bindTip(hit);
     });
-    stage.querySelectorAll('.amb use').forEach(u => {
+    stage.querySelectorAll('.amb img').forEach(u => {
       u.addEventListener('click', () => { if (stage.classList.contains('is-detail')) back(); });
       bindTip(u);
     });

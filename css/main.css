@@ -1495,10 +1495,9 @@
       transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s;
     }
 
-    /* Himmel: legt sich über die ganze Sektion */
-    .sky { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; --tf: .62; --ty: calc(var(--tw, 600px) * .05); }
-    .sky[data-active="sun"] { --tf: .46; --ty: 0px; }
-    .sky-defs { position: absolute; }
+    /* Himmel: legt sich über die ganze Sektion (Sonne und Wolken sind handgezeichnet) */
+    .sky { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; --tf: .62; --halo: #fcf0ba; }
+    .sky[data-active="sun"] { --tf: .42; --halo: #fdd638; --tx: calc(var(--tw, 600px) * .03); }
 
     .sky-obj {
       position: absolute;
@@ -1509,74 +1508,71 @@
       transform: translate(-50%, -50%) translateX(var(--dx, 0px));
       transition: transform 1.7s cubic-bezier(.45, 0, .2, 1), opacity .9s ease;
     }
-    .sky-obj--sun { --fx: .46; --fy: .45; --fw: .42; --ar: 1 / 1; }
-    .sky-obj--a   { --fx: .66; --fy: .16; --fw: .34; --ar: 280 / 164; }
-    .sky-obj--b   { --fx: .19; --fy: .75; --fw: .40; --ar: 280 / 164; }
+    .sky-obj--sun { --fx: .44; --fy: .45; --fw: .52; --ar: 722 / 611; }
+    .sky-obj--a   { --fx: .73; --fy: .17; --fw: .36; --ar: 561 / 359; }
+    .sky-obj--b   { --fx: .23; --fy: .77; --fw: .42; --ar: 653 / 358; }
     .sky-obj.is-active { z-index: 2; }
     .sky-obj.is-away { opacity: 0; }
 
     .o-y { width: 100%; height: 100%; transform: translateY(var(--dy, 0px)); transition: transform 1.7s cubic-bezier(.35, -.45, .3, 1.05); }
     .o-body { position: relative; width: 100%; height: 100%; transform: scale(var(--k, 1)); transition: transform 1.7s cubic-bezier(.5, 0, .15, 1); }
-    .sky:not(.is-detail) .sky-obj:hover .o-body { transform: scale(1.07); transition-duration: .35s; }
+    .sky:not(.is-detail) .sky-obj:hover .o-body { transform: scale(1.06); transition-duration: .35s; }
 
-    .o-art { display: block; width: 100%; height: 100%; overflow: visible; animation: skyBob 7s ease-in-out infinite alternate; }
+    .o-art { position: absolute; inset: 0; animation: skyBob 7s ease-in-out infinite alternate; }
+    .o-art img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
     .sky-obj--a .o-art { animation-duration: 8.5s; animation-delay: -2s; }
     .sky-obj--b .o-art { animation-duration: 9.5s; animation-delay: -5s; }
-    .rays { transform-origin: 120px 120px; animation: skySpin 70s linear infinite; }
+    .sun-rays { transform-origin: 61.4% 50.2%; animation: skySpin 90s linear infinite; }
     @keyframes skyBob { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
     @keyframes skySpin { to { transform: rotate(360deg); } }
 
-    .o-hit { position: absolute; inset: 8%; padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; border-radius: 40%; }
-    .sky-obj--sun .o-hit { inset: 12%; border-radius: 50%; }
+    .o-hit { position: absolute; inset: 6% 3% 10%; padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; border-radius: 30%; }
+    .sky-obj--sun .o-hit { inset: 22.9% 12.9% 22.4% 35.6%; border-radius: 50%; }
     .o-hit:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
     .sky-obj.is-away .o-hit { pointer-events: none; }
 
     .o-label {
       position: absolute; left: 50%; top: 50%; z-index: 1;
       width: max-content; max-width: min(11rem, 80%);
-      padding: .55rem 1.1rem; border-radius: 1.6rem;
-      background: #fff; color: var(--ink);
-      font: 800 .92rem/1.25 var(--H); text-align: center;
-      box-shadow: 0 8px 24px rgba(11, 14, 26, .18);
+      padding: .5rem 1.1rem; border-radius: 1.6rem;
+      background: #fff; color: var(--ink); border: 2px solid var(--ink);
+      font: 800 .92rem/1.25 var(--H); text-align: center; text-wrap: balance;
       transform: translate(-50%, -50%) scale(.85); opacity: 0; pointer-events: none;
       transition: opacity .25s ease, transform .25s cubic-bezier(.2, .7, .2, 1);
     }
     .sky:not(.is-detail) .o-hit:hover + .o-label,
     .sky:not(.is-detail) .o-hit:focus-visible + .o-label { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
-    /* Weitere Wolken: erst in der Detailansicht, als Umriss */
+    /* Weitere Wolken: erst in der Detailansicht, blass im Hintergrund */
     .amb {
       position: absolute; left: var(--ax); top: var(--ay); width: var(--aw);
       transform: translate(-50%, -50%) scale(.85); opacity: 0;
       transition: opacity .9s ease calc(.5s + var(--i) * .12s), transform 1.1s cubic-bezier(.2, .7, .2, 1) calc(.5s + var(--i) * .12s);
     }
-    .sky.is-detail .amb { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .sky.is-detail .amb { opacity: .42; transform: translate(-50%, -50%) scale(1); }
     .amb-in { animation: skyDrift var(--dur) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -2s); animation-play-state: paused; }
     .sky.is-detail .amb-in { animation-play-state: running; }
-    .amb svg { display: block; width: 100%; height: auto; pointer-events: none; }
-    .amb use { fill: none; stroke: #cfd0d6; stroke-width: 6; stroke-linejoin: round; }
-    .sky.is-detail .amb use { pointer-events: all; cursor: pointer; }
+    .amb img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+    .sky.is-detail .amb img { pointer-events: auto; cursor: pointer; }
     @keyframes skyDrift { from { transform: translateX(-22px); } to { transform: translateX(22px); } }
 
     /* Aufgedeckter Text in der Mitte */
     .sky-reveal {
-      position: absolute; left: 50%; top: calc(50% + var(--ty)); z-index: 3;
+      position: absolute; left: calc(50% + var(--tx, 0px)); top: 50%; z-index: 3;
       width: calc(var(--tw, 600px) * var(--tf));
       text-align: center; transform: translate(-50%, -50%);
       opacity: 0; pointer-events: none; transition: opacity .5s ease;
     }
     .sky-reveal.show { opacity: 1; }
     .rv-title {
-      display: inline-block; margin: 0 0 .9rem; padding: .55rem 1.2rem; border-radius: 1.6rem;
-      background: #fff; color: var(--ink);
+      display: inline-block; margin: 0 0 .9rem; padding: .5rem 1.2rem; border-radius: 1.6rem;
+      background: #fff; color: var(--ink); border: 2px solid var(--ink);
       font: 800 clamp(1rem, 1.5vw, 1.25rem)/1.25 var(--H); text-wrap: balance;
-      box-shadow: 0 8px 24px rgba(11, 14, 26, .18);
     }
-    .rv-text { margin: 0; color: var(--cream); font-size: clamp(.92rem, 1.3vw, 1.18rem); line-height: 1.6; }
-    .sky[data-active="sun"] .rv-text { color: var(--ink); }
+    .rv-text { margin: 0; color: var(--ink); font-size: clamp(.92rem, 1.3vw, 1.18rem); line-height: 1.6; font-weight: 600;
+      text-shadow: 0 0 2px var(--halo), 0 0 4px var(--halo), 0 0 8px var(--halo), 0 0 12px var(--halo); }
     .dc-w { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: top; }
-    .dc-x { color: #1dba6e; opacity: .85; }
-    .sky[data-active="sun"] .dc-x { color: rgba(11, 14, 26, .5); }
+    .dc-x { color: rgba(11, 14, 26, .42); }
 
     .sky-hint { display: none; position: absolute; left: 50%; bottom: 2.2rem; z-index: 4; transform: translateX(-50%); margin: 0; font-family: var(--note); font-size: 1.1rem; color: rgba(11, 14, 26, .7); white-space: nowrap; }
     @media (hover: none) {
@@ -1604,9 +1600,9 @@
     @media (max-width: 900px) {
       .home-trust { grid-template-areas: "head" "body" "zone"; }
       .sky-zone { min-height: 26rem; }
-      .sky-obj--sun { --fx: .46; --fy: .46; --fw: .62; }
-      .sky-obj--a   { --fx: .70; --fy: .14; --fw: .52; }
-      .sky-obj--b   { --fx: .30; --fy: .82; --fw: .56; }
+      .sky-obj--sun { --fx: .42; --fy: .44; --fw: .84; }
+      .sky-obj--a   { --fx: .74; --fy: .13; --fw: .56; }
+      .sky-obj--b   { --fx: .32; --fy: .85; --fw: .64; }
       .amb { width: calc(var(--aw) * 2.2); }
     }
 
