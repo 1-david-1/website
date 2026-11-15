@@ -1355,8 +1355,8 @@
       const kind = obj.dataset.skyObj, title = obj.dataset.title, text = obj.dataset.text;
       const s = stage.getBoundingClientRect(), r = obj.getBoundingClientRect();
       const tw = kind === 'sun'
-        ? (narrow() ? s.width * .8 : Math.min(window.innerHeight * .5, 440)) / parseFloat(obj.dataset.body)
-        : (narrow() ? s.width * 1.25 : Math.min(s.width * .58, 840));
+        ? (narrow() ? s.width * .95 : Math.min(window.innerHeight * .5, 440)) / parseFloat(obj.dataset.body)
+        : (narrow() ? s.width * 1.6 : Math.min(s.width * (s.width < 1200 ? .72 : .58), 840));
       stage.style.setProperty('--tw', tw + 'px');
       stage.dataset.active = kind;
       stage.classList.add('is-detail');
@@ -1371,7 +1371,7 @@
       obj.style.setProperty('--dx', (s.left + s.width / 2 - (r.left + r.width / 2) - (fx - .5) * tw) + 'px');
       obj.style.setProperty('--dy', (s.top + s.height / 2 - (r.top + r.height / 2) - (fy - .5) * th) + 'px');
       obj.style.setProperty('--k', k);
-      const pad = .05;   /* kleiner Abstand zum Rand des freien Bereichs */
+      const pad = .07;   /* kleiner Abstand zum Rand des freien Bereichs */
       const boxW = (bx1 - bx0) * tw * (1 - 2 * pad), boxH = (by1 - by0) * th * (1 - 2 * pad);
       objs.filter(o => o !== obj).forEach(o => {
         const rr = o.getBoundingClientRect();
@@ -1390,7 +1390,7 @@
       rvTitle.textContent = title; rvText.textContent = text;
       let fs = narrow() ? 15 : Math.min(19, Math.max(14, window.innerWidth * .0125));
       reveal.style.setProperty('--rfs', fs + 'px');
-      for (let i = 0; i < 40 && fs > 10 && reveal.getBoundingClientRect().height > boxH; i++) {
+      for (let i = 0; i < 40 && fs > 11 && reveal.getBoundingClientRect().height > boxH; i++) {
         fs -= .5; reveal.style.setProperty('--rfs', fs + 'px');   /* Schrift verkleinern, bis alles ins Feld passt */
       }
       const tWords = build(rvTitle, title), pWords = build(rvText, text);
