@@ -1614,275 +1614,6 @@
       .home-trust.is-detail .trust-head, .home-trust.is-detail .trust-body { transition: none; }
     }
 
-    /* ── ABOUT PAGE ── */
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      min-height: calc(100vh - 68px);
-    }
-
-    .about-left {
-      background: var(--ink);
-      color: var(--cream);
-      padding: 5rem clamp(2rem, 5vw, 4rem);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .about-brand-lockup {
-      display: inline-flex;
-      align-items: center;
-      gap: .8rem;
-      margin-bottom: 2.5rem;
-      font-family: var(--H);
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 0;
-      color: var(--cream);
-    }
-
-    .about-left h2 {
-      font-family: var(--H);
-      font-size: 3.35rem;
-      font-weight: 800;
-      letter-spacing: 0;
-      line-height: 1.05;
-    }
-
-    .about-left h2 span {
-      color: var(--green);
-    }
-
-    .about-manifesto {
-      margin-top: 3rem;
-    }
-
-    .manifesto-item {
-      border-top: 1px solid var(--border-inv);
-      padding: 1.5rem 0;
-    }
-
-    .manifesto-item:last-child {
-      border-bottom: 1px solid var(--border-inv);
-    }
-
-    .manifesto-item .m-label {
-      font-family: var(--M);
-      font-size: .65rem;
-      color: var(--green);
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      margin-bottom: .5rem;
-    }
-
-    .manifesto-item p {
-      font-size: .9rem;
-      color: rgba(245, 243, 238, .65);
-      line-height: 1.65;
-    }
-
-    .about-right {
-      padding: 5rem clamp(2rem, 5vw, 4rem);
-    }
-
-    .about-right .page-label {
-      margin-bottom: 2rem;
-    }
-
-    .about-values {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      margin-top: 2.5rem;
-    }
-
-    .value-card {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      padding: 1.8rem;
-      transition: border-color .3s, transform .3s;
-    }
-
-    .value-card:hover {
-      border-color: var(--green);
-      transform: translateY(-3px);
-    }
-
-    .value-icon {
-      font-family: var(--M);
-      font-size: .7rem;
-      letter-spacing: .08em;
-      color: var(--green);
-      margin-bottom: .8rem;
-    }
-
-    .value-card h4 {
-      font-family: var(--H);
-      font-size: .95rem;
-      font-weight: 700;
-      letter-spacing: 0;
-      margin-bottom: .4rem;
-    }
-
-    .value-card p {
-      color: var(--muted);
-      font-size: .82rem;
-      line-height: 1.6;
-    }
-
-    .about-stat-row {
-      margin-top: 3rem;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      overflow: hidden;
-    }
-
-    .astat {
-      background: var(--white);
-      padding: 1.8rem 1.2rem;
-      text-align: center;
-    }
-
-    .astat .n {
-      font-family: var(--H);
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--ink);
-      letter-spacing: -.04em;
-    }
-
-    .astat .l {
-      font-size: .75rem;
-      color: var(--muted);
-      margin-top: .2rem;
-    }
-
-    /* ── ABOUT 3D MODEL ── */
-    .about-model-wrapper {
-      margin-top: 3rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.8rem;
-    }
-
-    .model-caption {
-      font-family: var(--M);
-      font-size: .68rem;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: .6rem;
-      font-weight: 500;
-    }
-
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      background-color: var(--green);
-      border-radius: 50%;
-      display: inline-block;
-      position: relative;
-    }
-
-    @keyframes pulse-glow {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(29, 186, 110, 0.7); }
-      70% { transform: scale(1); box-shadow: 0 0 0 5px rgba(29, 186, 110, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(29, 186, 110, 0); }
-    }
-
-    .pulse-dot {
-      animation: pulse-glow 2s infinite;
-    }
-
-    .about-model-container {
-      width: 100%;
-      height: 420px;
-      background: #060813;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: var(--r);
-      position: relative;
-      overflow: hidden;
-      display: block;
-    }
-
-    #reliefCanvas {
-      width: 100% !important;
-      height: 100% !important;
-      display: block;
-      opacity: 0;
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .model-loader {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #060813;
-      z-index: 5;
-      gap: 1rem;
-      transition: opacity 0.5s ease;
-    }
-
-    .loader-spinner {
-      width: 32px;
-      height: 32px;
-      border: 2px solid rgba(255, 255, 255, 0.15);
-      border-top-color: var(--green);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .loader-text {
-      font-family: var(--M);
-      font-size: .72rem;
-      letter-spacing: .05em;
-      color: rgba(255, 255, 255, 0.65);
-      text-transform: uppercase;
-    }
-
-    .model-hint {
-      position: absolute;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: var(--M);
-      font-size: .62rem;
-      letter-spacing: .04em;
-      color: rgba(255, 255, 255, 0.5);
-      pointer-events: none;
-      text-align: center;
-      white-space: nowrap;
-      background: rgba(6, 8, 19, 0.8);
-      backdrop-filter: blur(4px);
-      padding: 0.3rem 0.8rem;
-      border-radius: 50px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    @media(max-width:900px) {
-      .about-model-container {
-        height: 320px;
-      }
-    }
-
     /* ── CONTACT PAGE ── */
     .contact-split {
       display: grid;
@@ -2406,7 +2137,6 @@
         display: none;
       }
 
-      .about-grid,
       .contact-split,
       .home-trust {
         grid-template-columns: 1fr;
@@ -2420,16 +2150,12 @@
         grid-template-columns: 1fr 1fr;
       }
 
-      .about-values {
-        grid-template-columns: 1fr;
-      }
 
       .home-trust {
         gap: 2rem;
       }
 
-      .home-trust-copy h2,
-      .about-left h2 {
+      .home-trust-copy h2 {
         font-size: 2.4rem;
       }
 
@@ -2450,9 +2176,6 @@
         grid-template-columns: 1fr;
       }
 
-      .about-stat-row {
-        grid-template-columns: 1fr 1fr;
-      }
     }
 
     /* ── ANIMATED NAV ARROW ── */
@@ -3645,60 +3368,6 @@
     .legal-page ul {
       padding-left: 1.2rem;
       margin-bottom: 1rem;
-    }
-
-    /* ── ABOUT FOUNDER ── */
-    .founder-card {
-      background: rgba(255, 255, 255, .06);
-      border: 1px solid rgba(255, 255, 255, .12);
-      border-radius: 20px;
-      padding: 1.8rem;
-      margin-top: 2rem;
-    }
-
-    .founder-card h3 {
-      font-family: var(--H);
-      font-size: 1.3rem;
-      font-weight: 800;
-      margin-bottom: .2rem;
-    }
-
-    .founder-role {
-      font-family: var(--M);
-      font-size: .7rem;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--green);
-      margin-bottom: .8rem;
-    }
-
-    .founder-card p {
-      color: rgba(245, 243, 238, .65);
-      font-size: .88rem;
-      line-height: 1.7;
-    }
-
-    .about-proof {
-      margin-top: 2rem;
-      padding: 1.8rem;
-      border-radius: 16px;
-      background: var(--ink);
-      color: var(--cream);
-    }
-
-    .about-proof h3 {
-      font-family: var(--H);
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 0;
-      margin-bottom: .65rem;
-    }
-
-    .about-proof p {
-      color: rgba(245, 243, 238, .66);
-      font-size: .9rem;
-      line-height: 1.7;
-      margin-bottom: 1.3rem;
     }
 
     /* ── INTRO ICONS (no numbering) ── */
