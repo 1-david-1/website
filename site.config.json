@@ -4,63 +4,256 @@
   "email": "david@inbox-elevate.de",
   "linkedin": "https://www.linkedin.com/company/inboxelevate/",
   "themeColor": "#f5f3ee",
-  "ogImage": "/assets/og-image.png",
+  "ogImage": "/assets/og-image.jpg",
   "tagline": "Mehr Anfragen. Mehr Bewerbungen. Spezialisiert auf Sicherheitsunternehmen.",
   "nav": [
-    { "href": "/", "label": "Start", "shape": "1" },
-    { "href": "/leistungen", "label": "Leistungen", "shape": "2" },
-    { "href": "/prozess", "label": "Prozess", "shape": "3" },
-    { "href": "/ueber-uns", "label": "Über uns", "shape": "4" },
-    { "href": "/tipps", "label": "Tipps", "shape": "5" }
+    {
+      "href": "/",
+      "label": "Start"
+    },
+    {
+      "href": "/leistungen/",
+      "label": "Leistungen"
+    },
+    {
+      "href": "/prozess/",
+      "label": "Prozess"
+    },
+    {
+      "href": "/ueber-uns/",
+      "label": "Über uns"
+    },
+    {
+      "href": "/tipps/",
+      "label": "Tipps"
+    }
   ],
   "services": [
-    { "href": "/leistungen/webseiten", "label": "Webseiten", "teaser": "Schnelle Webseiten mit sichtbarer Notrufnummer und Vertrauenssignalen." },
-    { "href": "/leistungen/paid-ads", "label": "Paid Ads", "teaser": "Google- und Meta-Ads, die Anfragen bringen statt nur Klicks." },
-    { "href": "/leistungen/ki", "label": "KI-Automatisierung", "teaser": "KI-Bot und Workflows, die Anfragen vorqualifizieren." }
+    {
+      "href": "/leistungen/webseiten/",
+      "label": "Webseiten",
+      "teaser": "Schnelle Webseiten mit sichtbarer Notrufnummer und Vertrauenssignalen."
+    },
+    {
+      "href": "/leistungen/paid-ads/",
+      "label": "Paid Ads",
+      "teaser": "Google- und Meta-Ads, die Anfragen bringen statt nur Klicks."
+    },
+    {
+      "href": "/leistungen/ki/",
+      "label": "KI-Automatisierung",
+      "teaser": "KI-Bot und Workflows, die Anfragen vorqualifizieren."
+    }
   ],
   "pages": [
-    { "path": "/", "file": "index.html",
+    {
+      "path": "/",
+      "file": "index.html",
       "title": "InboxElevate – Mehr Anfragen für Sicherheitsunternehmen",
       "description": "Webseiten, Google- und Meta-Ads und KI-Automatisierung – spezialisiert auf Sicherheitsunternehmen. Fordere deinen kostenlosen Marketing-Check an.",
-      "schema": ["organization", "website"], "scripts": [] },
-    { "path": "/leistungen/", "file": "leistungen/index.html",
+      "schema": [
+        "organization",
+        "website"
+      ]
+    },
+    {
+      "path": "/leistungen/",
+      "file": "leistungen/index.html",
       "title": "Leistungen für Sicherheitsunternehmen – InboxElevate",
       "description": "Webseiten, Paid Ads und KI-Automatisierung speziell für Sicherheitsunternehmen. Mehr Anfragen, mehr Bewerbungen, weniger manuelle Arbeit.",
-      "schema": ["breadcrumb"], "crumbs": [["Start", "/"], ["Leistungen", "/leistungen/"]] },
-    { "path": "/leistungen/webseiten/", "file": "leistungen/webseiten/index.html",
+      "schema": [
+        "breadcrumb"
+      ],
+      "crumbs": [
+        [
+          "Start",
+          "/"
+        ],
+        [
+          "Leistungen",
+          "/leistungen/"
+        ]
+      ]
+    },
+    {
+      "path": "/leistungen/webseiten/",
+      "file": "leistungen/webseiten/index.html",
       "title": "Webdesign für Sicherheitsunternehmen – InboxElevate",
       "description": "Schnelle Webseiten für Sicherheitsunternehmen: klickbare Notrufnummer, sichtbare Zertifikate, lokale SEO und Anfrage-Formulare, die Leads vorqualifizieren.",
-      "schema": ["service", "breadcrumb"], "serviceType": "Webdesign",
-      "crumbs": [["Start", "/"], ["Leistungen", "/leistungen/"], ["Webseiten", "/leistungen/webseiten/"]] },
-    { "path": "/leistungen/paid-ads/", "file": "leistungen/paid-ads/index.html",
+      "schema": [
+        "service",
+        "breadcrumb"
+      ],
+      "serviceType": "Webdesign",
+      "crumbs": [
+        [
+          "Start",
+          "/"
+        ],
+        [
+          "Leistungen",
+          "/leistungen/"
+        ],
+        [
+          "Webseiten",
+          "/leistungen/webseiten/"
+        ]
+      ]
+    },
+    {
+      "path": "/leistungen/paid-ads/",
+      "file": "leistungen/paid-ads/index.html",
       "title": "Google & Meta Ads für Sicherheitsunternehmen – InboxElevate",
       "description": "Google Ads und Meta Ads speziell für Sicherheitsdienste, Alarmanlagen-Anbieter und Sicherheitsunternehmen. Mehr qualifizierte Leads ohne Streuverlust.",
-      "schema": ["service", "faq", "breadcrumb"], "serviceType": "Online-Werbung (Google Ads, Meta Ads)",
-      "crumbs": [["Start", "/"], ["Leistungen", "/leistungen/"], ["Paid Ads", "/leistungen/paid-ads/"]] },
-    { "path": "/leistungen/ki/", "file": "leistungen/ki/index.html",
+      "schema": [
+        "service",
+        "faq",
+        "breadcrumb"
+      ],
+      "serviceType": "Online-Werbung (Google Ads, Meta Ads)",
+      "crumbs": [
+        [
+          "Start",
+          "/"
+        ],
+        [
+          "Leistungen",
+          "/leistungen/"
+        ],
+        [
+          "Paid Ads",
+          "/leistungen/paid-ads/"
+        ]
+      ]
+    },
+    {
+      "path": "/leistungen/ki/",
+      "file": "leistungen/ki/index.html",
       "title": "KI-Automatisierung für Sicherheitsunternehmen – InboxElevate",
       "description": "KI-Lösungen für Sicherheitsdienste: Anfragen automatisch vorqualifizieren, 24/7 Chatbots und Workflow-Automatisierung. Weniger manuelle Arbeit, mehr Effizienz.",
-      "schema": ["service", "faq", "breadcrumb"], "serviceType": "KI-Automatisierung",
-      "crumbs": [["Start", "/"], ["Leistungen", "/leistungen/"], ["KI-Automatisierung", "/leistungen/ki/"]] },
-    { "path": "/prozess/", "file": "prozess/index.html",
+      "schema": [
+        "service",
+        "faq",
+        "breadcrumb"
+      ],
+      "serviceType": "KI-Automatisierung",
+      "crumbs": [
+        [
+          "Start",
+          "/"
+        ],
+        [
+          "Leistungen",
+          "/leistungen/"
+        ],
+        [
+          "KI-Automatisierung",
+          "/leistungen/ki/"
+        ]
+      ]
+    },
+    {
+      "path": "/prozess/",
+      "file": "prozess/index.html",
       "title": "Prozess: So arbeiten wir – InboxElevate",
       "description": "Von der ersten Anfrage bis zur laufenden Optimierung: So läuft die Zusammenarbeit mit InboxElevate ab – transparent, strukturiert und ohne Überraschungen.",
-      "schema": ["breadcrumb"], "crumbs": [["Start", "/"], ["Prozess", "/prozess/"]], "scripts": ["ScrollTrigger"] },
-    { "path": "/ueber-uns/", "file": "ueber-uns/index.html",
+      "schema": [
+        "breadcrumb"
+      ],
+      "crumbs": [
+        [
+          "Start",
+          "/"
+        ],
+        [
+          "Prozess",
+          "/prozess/"
+        ]
+      ]
+    },
+    {
+      "path": "/ueber-uns/",
+      "file": "ueber-uns/index.html",
       "title": "Über uns: Digitalagentur für die Sicherheitsbranche – InboxElevate",
       "description": "Inhabergeführte Digitalagentur für die Sicherheitsbranche. Kein aufgeblähtes Team – du arbeitest direkt mit dem Gründer. Maßgeschneiderte Websites, Ads & KI-Automatisierungen.",
-      "schema": ["breadcrumb"], "crumbs": [["Start", "/"], ["Über uns", "/ueber-uns/"]] },
-    { "path": "/tipps/", "file": "tipps/index.html",
+      "schema": [
+        "breadcrumb"
+      ],
+      "crumbs": [
+        [
+          "Start",
+          "/"
+        ],
+        [
+          "Über uns",
+          "/ueber-uns/"
+        ]
+      ]
+    },
+    {
+      "path": "/tipps/",
+      "file": "tipps/index.html",
       "title": "Marketing-Tipps für Sicherheitsunternehmen – InboxElevate",
       "description": "Praxisnahe Marketing-Tipps für Wachdienste, Objektschutz und Alarmanlagen-Anbieter: Webseite, Google Ads, Meta Ads und kostenlose Hebel wie das Google-Unternehmensprofil.",
-      "schema": ["breadcrumb"], "crumbs": [["Start", "/"], ["Tipps", "/tipps/"]] },
-    { "path": "/kontakt/", "file": "kontakt/index.html",
+      "schema": [
+        "breadcrumb"
+      ],
+      "crumbs": [
+        [
+          "Start",
+          "/"
+        ],
+        [
+          "Tipps",
+          "/tipps/"
+        ]
+      ]
+    },
+    {
+      "path": "/kontakt/",
+      "file": "kontakt/index.html",
       "title": "Kontakt & kostenloser Marketing-Check – InboxElevate",
       "description": "Schreib uns, worum es geht – wir melden uns innerhalb von 24 Stunden mit einer ehrlichen Einschätzung und einem konkreten Vorschlag.",
-      "schema": ["breadcrumb"], "crumbs": [["Start", "/"], ["Kontakt", "/kontakt/"]] },
-    { "path": "/datenschutz/", "file": "datenschutz/index.html",
+      "schema": [
+        "breadcrumb"
+      ],
+      "crumbs": [
+        [
+          "Start",
+          "/"
+        ],
+        [
+          "Kontakt",
+          "/kontakt/"
+        ]
+      ]
+    },
+    {
+      "path": "/datenschutz/",
+      "file": "datenschutz/index.html",
       "title": "Datenschutzerklärung – InboxElevate",
-      "description": "Datenschutzerklärung von InboxElevate: Welche Daten beim Besuch der Website und bei Kontaktanfragen verarbeitet werden und welche Rechte du hast.",
-      "schema": ["breadcrumb"], "crumbs": [["Start", "/"], ["Datenschutz", "/datenschutz/"]] }
+      "description": "Datenschutzerklärung von InboxElevate: Verantwortlicher und Verarbeitung technischer Daten beim Besuch der Website.",
+      "schema": [
+        "breadcrumb"
+      ],
+      "crumbs": [
+        [
+          "Start",
+          "/"
+        ],
+        [
+          "Datenschutz",
+          "/datenschutz/"
+        ]
+      ]
+    },
+    {
+      "path": "/404.html",
+      "file": "404.html",
+      "title": "Seite nicht gefunden – InboxElevate",
+      "description": "Diese Seite gibt es nicht.",
+      "schema": [],
+      "noindex": true
+    }
   ]
 }

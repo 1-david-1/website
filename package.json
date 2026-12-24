@@ -1,5 +1,9 @@
 {
   "name": "inboxelevate-website",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "sync": "node tools/sync.mjs",
+    "start": "python3 -m http.server 4173"
+  }
 }
