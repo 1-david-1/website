@@ -3,124 +3,246 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Über uns – InboxElevate</title>
-  <meta name="description" content="Inhabergeführte Digitalagentur für die Sicherheitsbranche. Kein aufgeblähtes Team – du arbeitest direkt mit Gründer David Matuttis. Maßgeschneiderte Websites, Ads &amp; KI-Automatisierungen.">
+  <title>Über uns: Digitalagentur für die Sicherheitsbranche – InboxElevate</title>
+  <meta name="description" content="Inhabergeführte Digitalagentur für die Sicherheitsbranche. Kein aufgeblähtes Team – du arbeitest direkt mit dem Gründer. Maßgeschneiderte Websites, Ads &amp; KI-Automatisierungen.">
   <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/main.css">
-  <style>
-    /* Ensure left column scrolls independently with content */
-    .about-grid { align-items: start; }
-    .about-left { min-height: 100%; }
-    .about-manifesto { margin-top: 2.5rem; }
-  </style>
+  <link rel="stylesheet" href="/css/about.css">
 </head>
 <body>
-  
+
   <div class="page-wipe" id="pageWipe" aria-hidden="true"></div>
   <div class="progress-bar" id="scrollProgress" aria-hidden="true">
     <div class="progress-bar-fill" id="scrollProgressFill"></div>
   </div>
 
-
   <!-- NAV (injected by JS) -->
   <div data-site-nav></div>
 
+  <main class="ab">
 
+    <!-- ══════════ 1 · Hero: Wer wir sind, wer dein Ansprechpartner ist ══════════ -->
+    <section class="ab-hero" aria-labelledby="ab-h1">
+      <div class="ab-wrap ab-hero-grid">
 
-  <main class="about-grid">
-
-    <!-- ── LINKE SPALTE (dunkel) ── -->
-    <div class="about-left">
-      <div>
-        <p style="font-family:var(--M);font-size:.68rem;letter-spacing:.12em;color:var(--green);text-transform:uppercase;margin-bottom:1.5rem;">Über InboxElevate</p>
-
-        <h1 style="font-family:var(--H);font-size:3.1rem;font-weight:800;letter-spacing:-.01em;line-height:1.07;color:var(--cream);">
-          Wir bauen unsere<br>Expertise in der<br><span style="color:var(--green);">Sicherheitsbranche auf.</span>
-        </h1>
-
-        <p style="color:rgba(245,243,238,.7);margin-top:1.8rem;font-size:1rem;line-height:1.8;max-width:500px;">
-          InboxElevate ist eine spezialisierte Digitalagentur — ausschließlich für Sicherheitsunternehmen. Wir entwickeln keine generischen Marketingpakete für alle. Stattdessen konzentrieren wir uns vollständig auf eine Branche, lernen ihre Sprache, ihre Zielgruppen und ihre Herausforderungen — und bauen darauf aufbauend Systeme, die wirklich funktionieren.
-        </p>
-
-        <p style="color:rgba(245,243,238,.55);margin-top:1.2rem;font-size:.93rem;line-height:1.75;max-width:500px;">
-          Das bedeutet: Maßgeschneiderte Websites, die Vertrauen aufbauen und aus Besuchern Anfragen machen. Performance-Kampagnen auf Meta &amp; Google, die auf die Kaufmotive von B2B-Entscheidern ausgerichtet sind. Und KI-gestützte Automatisierungen, die deinen Alltag entlasten — vom Erstgespräch bis zum Onboarding neuer Mitarbeiter.
-        </p>
-
-        <!-- Manifesto-Punkte -->
-        <div class="about-manifesto">
-          <div class="manifesto-item">
-            <div class="m-label">01 · Fokus</div>
-            <p>Wir arbeiten ausschließlich mit Sicherheitsunternehmen. Kein Branchen-Hopping, kein Template-Denken — nur tiefes Verständnis für dein Geschäft.</p>
+        <div class="ab-hero-copy">
+          <h1 class="ab-h1" id="ab-h1">
+            Nur Sicherheitsunternehmen.
+            <span>Nur ein Ansprechpartner.</span>
+          </h1>
+          <p class="ab-lead">
+            InboxElevate ist eine inhabergeführte Digitalagentur. Wir bauen Webseiten, Werbekampagnen und Automatisierungen für Wachdienste, Objektschutz und Alarmanlagen-Anbieter. Du sprichst dabei immer direkt mit dem Gründer.
+          </p>
+          <div class="ab-actions">
+            <a href="/kontakt" class="btn-ink">
+              Kostenlosen Marketing-Check anfordern
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <a href="/leistungen" class="btn-ghost">Leistungen ansehen</a>
           </div>
-          <div class="manifesto-item">
-            <div class="m-label">02 · Transparenz</div>
-            <p>Keine versteckten Gebühren, keine überteuerten Retainer ohne messbare Ergebnisse. Du weißt immer, wo dein Budget hingeht und was es bringt.</p>
+        </div>
+
+        <!-- Dienstausweis: Foto später einsetzen, indem .ab-badge-photo durch
+             <img class="ab-badge-photo" src="/assets/david-matuttis.jpg" alt="David Matuttis"> ersetzt wird -->
+        <aside class="ab-badge" aria-label="Dein Ansprechpartner">
+          <span class="ab-badge-strap" aria-hidden="true"></span>
+          <span class="ab-badge-clasp" aria-hidden="true"></span>
+          <div class="ab-badge-card">
+            <div class="ab-badge-org">
+              <img src="/assets/logo-mark.svg" alt="" width="26" height="26">
+              InboxElevate
+            </div>
+            <div class="ab-badge-id">
+              <div class="ab-badge-photo" aria-hidden="true">DM</div>
+              <div>
+                <p class="ab-badge-name">David Matuttis</p>
+                <p class="ab-badge-role">Gründer und dein fester Ansprechpartner</p>
+              </div>
+            </div>
+            <dl class="ab-badge-data">
+              <div>
+                <dt>Zuständig für</dt>
+                <dd>Strategie, Umsetzung und monatliche Auswertung</dd>
+              </div>
+              <div>
+                <dt>Antwort auf deine Anfrage</dt>
+                <dd>innerhalb von 24 Stunden</dd>
+              </div>
+              <div>
+                <dt>E-Mail</dt>
+                <dd><a class="js-email-link" href="#">[E-Mail laden…]</a></dd>
+              </div>
+            </dl>
           </div>
-          <div class="manifesto-item">
-            <div class="m-label">03 · Direktheit</div>
-            <p>Kein Projektmanager als Zwischenschicht. Du redest direkt mit dem Menschen, der deine Kampagnen aufsetzt und deine Website baut.</p>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ══════════ 2 · Warum nur Sicherheitsunternehmen ══════════ -->
+    <section class="ab-why" aria-labelledby="ab-why-h">
+      <div class="ab-wrap ab-why-grid">
+        <div class="ab-why-head">
+          <h2 class="ab-h2" id="ab-why-h">Warum wir nur mit Sicherheitsunternehmen arbeiten</h2>
+          <p class="ab-intro">
+            Sicherheit ist Vertrauenssache, und Vertrauen entsteht heute zuerst online. Wer die Branche kennt, baut Auftritte, Anzeigen und Abläufe anders als eine Agentur, die für jede Branche arbeitet.
+          </p>
+        </div>
+
+        <ul class="ab-insights">
+          <li class="ab-insight">
+            <h3>Vertrauen entscheidet, bevor jemand anruft.</h3>
+            <p>Ob Objektschutz, Revierdienst, Event-Security oder Personenschutz: Anspruchsvolle B2B-Kunden und qualifizierte Fachkräfte wählen den Anbieter, der sofort professionell wirkt. Eine veraltete Webseite, langsame Reaktionszeiten oder fehlende Belege für deine Qualität kosten täglich Aufträge, ohne dass du es merkst.</p>
+          </li>
+          <li class="ab-insight">
+            <h3>Anfragen sollen vorqualifiziert ankommen.</h3>
+            <p>Unsere Webseiten zeigen klar, was dich von der Konkurrenz unterscheidet. Unsere Anzeigen zielen auf qualifizierte Anfragen statt auf Klicks. Automatisierte Abläufe sorgen dafür, dass kein Interessent im Sand verläuft.</p>
+          </li>
+          <li class="ab-insight">
+            <h3>Der Fachkräftemangel bremst das Wachstum.</h3>
+            <p>Mit datengetriebenen Recruiting-Funnels sprechen wir wechselbereite Sicherheitskräfte an (§ 34a, Waffensachkunde, Vollzugsbeamte im Seiteneinstieg), und zwar dort, wo sie täglich aktiv sind. Wir qualifizieren sie automatisiert vor, bevor sie bei dir anrufen.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ 3 · Drei Zusagen (gleiche Zusagen wie auf der Startseite) ══════════ -->
+    <section class="ab-promises" aria-labelledby="ab-promises-h">
+      <div class="ab-wrap">
+        <div class="ab-promises-head">
+          <h2 class="ab-h2" id="ab-promises-h">Drei Zusagen, an denen du uns messen kannst</h2>
+          <p class="ab-lead">InboxElevate ist neu. Deshalb zeigen wir dir keine erfundene Erfolgsstory, sondern machen dir klare Zusagen.</p>
+        </div>
+
+        <ul class="ab-promise-list">
+          <li class="ab-promise">
+            <svg class="ab-promise-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>
+            <h3>Nur Sicherheitsunternehmen.</h3>
+            <p>Strategie, Texte und Kampagnen drehen sich um deine Branche und nicht um alles Mögliche. Kein Branchen-Hopping, kein Template-Denken.</p>
+          </li>
+          <li class="ab-promise">
+            <svg class="ab-promise-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>
+            <h3>Ein Ansprechpartner, der dich kennt.</h3>
+            <p>Kein Projektmanager als Zwischenschicht und keine wechselnden Gesichter. Du sprichst direkt mit David, der deine Kampagnen aufsetzt und deine Webseite baut. Er kennt dein Unternehmen, dein Ziel und den Stand der Umsetzung.</p>
+          </li>
+          <li class="ab-promise">
+            <svg class="ab-promise-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>
+            <h3>Erst sehen, dann entscheiden.</h3>
+            <p>Bei passenden Pilotprojekten siehst du zuerst nachvollziehbare Signale, bevor du dich langfristig bindest. Unser Honorar zahlst du erst, wenn du zufrieden bist.</p>
+            <p class="ab-fine">Werbebudget für Google, Meta und Co. zahlst du von Anfang an direkt an die Plattform. Versteckte Gebühren gibt es nicht.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ 4 · Brief des Gründers ══════════ -->
+    <section class="ab-founder" aria-labelledby="ab-founder-h">
+      <div class="ab-wrap ab-founder-grid">
+        <h2 class="ab-h2" id="ab-founder-h">Warum ich InboxElevate gegründet habe</h2>
+
+        <div class="ab-letter">
+          <p>Ich habe gesehen, wie viele starke Sicherheitsunternehmen online unsichtbar bleiben. Nicht, weil ihre Arbeit schlecht wäre, sondern weil ihre Auftritte austauschbar sind und digitale Systeme fehlen.</p>
+          <p>Bei InboxElevate bekommst du deshalb keinen Praktikanten, der deine Anzeigen betreut, sondern direkten Zugang zu mir. Von der Strategie über die Umsetzung bis zur monatlichen Auswertung.</p>
+          <p>InboxElevate ist neu. Ich verspreche dir deshalb keine Erfolgsgeschichten, sondern einen Start, bei dem du jeden Schritt nachvollziehen kannst.</p>
+          <div class="ab-sign">
+            <span class="ab-sign-name">David</span>
+            <span class="ab-sign-meta">David Matuttis, Gründer von InboxElevate</span>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- Founder Card -->
-      <div class="founder-card">
-        <h3>David Matuttis</h3>
-        <div class="founder-role">Gründer · Dein fester Ansprechpartner</div>
-        <p style="margin-top:.75rem;line-height:1.75;">
-          Ich habe InboxElevate gegründet, weil ich gesehen habe, wie viele starke Sicherheitsunternehmen online unsichtbar bleiben — nicht wegen mangelnder Qualität, sondern wegen austauschbarer Auftritte und fehlender digitaler Systeme. Du bekommst keinen Praktikanten, der deine Anzeigen betreut, sondern direkten Zugang zu mir: von der Strategie über die Umsetzung bis zur monatlichen Auswertung.
+    <!-- ══════════ 5 · Leistungen ══════════ -->
+    <section class="ab-services" aria-labelledby="ab-services-h">
+      <div class="ab-wrap">
+        <h2 class="ab-h2" id="ab-services-h">Was wir für dich umsetzen</h2>
+
+        <ul class="ab-svc-list">
+          <li>
+            <a class="ab-svc" href="/leistungen/webseiten">
+              <span class="ab-svc-name">Webseiten</span>
+              <span class="ab-svc-text">Schnelle Webseiten mit sichtbarer Notrufnummer und Vertrauenssignalen.</span>
+              <svg class="ab-svc-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+          <li>
+            <a class="ab-svc" href="/leistungen/paid-ads">
+              <span class="ab-svc-name">Paid Ads</span>
+              <span class="ab-svc-text">Google- und Meta-Ads, die Anfragen bringen statt nur Klicks.</span>
+              <svg class="ab-svc-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+          <li>
+            <a class="ab-svc" href="/leistungen/ki">
+              <span class="ab-svc-name">KI-Automatisierung</span>
+              <span class="ab-svc-text">KI-Bot und Workflows, die Anfragen vorqualifizieren.</span>
+              <svg class="ab-svc-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+        </ul>
+
+        <p class="ab-services-more">
+          <a href="/prozess" class="btn-ghost">Ablauf der Zusammenarbeit ansehen <span class="btn-arrow" aria-hidden="true">→</span></a>
         </p>
       </div>
-    </div>
+    </section>
 
-    <!-- ── RECHTE SPALTE (hell) ── -->
-    <div class="about-right">
-      <p class="page-label">— Was uns ausmacht</p>
-      <h2>Warum Sicherheitsfirmen<br>mit uns arbeiten.</h2>
-
-      <p style="color:var(--muted);margin-top:1.4rem;font-size:0.95rem;line-height:1.8;max-width:540px;">
-        Sicherheitsdienstleistungen sind Vertrauenssache — und Vertrauen entsteht heute zuerst online. Ob Objektschutz, Revierdienst, Event-Security oder Personenschutz: Anspruchsvolle B2B-Kunden und qualifizierte Fachkräfte entscheiden sich für den Anbieter, der sofort Professionalität ausstrahlt. Eine schlecht gemachte Website, langsame Reaktionszeiten oder fehlende Social Proof kosten täglich Aufträge — ohne dass du es merkst.
-      </p>
-
-      <p style="color:var(--muted);margin-top:1rem;font-size:0.95rem;line-height:1.8;max-width:540px;">
-        Wir adressieren genau diese Lücke: Mit Websites, die in unter 3 Sekunden laden und klar kommunizieren, was dich von der Konkurrenz unterscheidet. Mit Anzeigen, die nicht auf Klicks, sondern auf qualifizierte Anfragen optimiert sind. Und mit automatisierten Abläufen, die dafür sorgen, dass kein Interessent im Sand verläuft.
-      </p>
-
-      <p style="color:var(--muted);margin-top:1rem;font-size:0.95rem;line-height:1.8;max-width:540px;">
-        Dazu lösen wir das größte Wachstumshindernis der Branche: den Fachkräftemangel. Mit datengetriebenen Recruiting-Funnels sprechen wir wechselbereite Sicherheitskräfte (§ 34a, Waffensachkunde, Vollzugsbeamte im Seiteneinstieg) dort an, wo sie täglich aktiv sind — und qualifizieren sie automatisiert vor, bevor sie überhaupt bei dir anrufen.
-      </p>
-
-      <!-- ── 3D-Modell: relief_model.glb ── -->
-      <div class="about-model-wrapper">
-        <p class="model-caption">
-          <span class="pulse-dot"></span> Interaktives 3D-Geländerelief
-        </p>
-        <div class="about-model-container">
-          <div id="model-loader" class="model-loader">
-            <div class="loader-spinner"></div>
-            <div class="loader-text">Lade 3D-Modell… <span class="loader-percent">0%</span></div>
-          </div>
-          <canvas id="reliefCanvas"></canvas>
-          <div class="model-hint">Mit der Maus ziehen zum Drehen · Scrollen zum Zoomen</div>
+    <!-- ══════════ 6 · Abschluss ══════════ -->
+    <section class="ab-cta" aria-labelledby="ab-cta-h">
+      <div class="ab-wrap ab-cta-inner">
+        <h2 class="ab-h2" id="ab-cta-h">Schreib uns, worum es geht.</h2>
+        <p class="ab-intro">Wir melden uns innerhalb von 24 Stunden mit einer ehrlichen Einschätzung und einem konkreten Vorschlag.</p>
+        <div class="ab-actions">
+          <a href="/kontakt" class="btn-ink">
+            Kostenlosen Marketing-Check anfordern
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <p class="ab-cta-mail">Oder direkt per E-Mail an <a class="js-email-link" href="#">[E-Mail laden…]</a></p>
         </div>
       </div>
-
-    </div>
+    </section>
 
   </main>
 
-  <footer data-site-footer></footer>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <p><strong>InboxElevate</strong><br>Mehr Anfragen. Mehr Bewerbungen. Spezialisiert auf Sicherheitsunternehmen.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Navigation</h5>
+        <a href="/">Start</a>
+        <a href="/leistungen">Leistungen</a>
+        <a href="/prozess">Prozess</a>
+        <a href="/ueber-uns">Über uns</a>
+        <a href="/tipps">Tipps</a>
+      </div>
+      <div class="footer-col">
+        <h5>Leistungen</h5>
+        <a href="/leistungen/webseiten">Webentwicklung</a>
+        <a href="/leistungen/paid-ads">Paid Ads</a>
+        <a href="/leistungen/ki">KI-Automatisierung</a>
+      </div>
+      <div class="footer-col">
+        <h5>Kontakt</h5>
+        <a href="mailto:david@inbox-elevate.de">david@inbox-elevate.de</a>
+        <a href="/kontakt">Anfrage stellen</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 InboxElevate. Alle Rechte vorbehalten.</p>
+      <div class="socials">
+        <a href="https://www.linkedin.com/company/inboxelevate/" class="soc" title="LinkedIn" target="_blank" rel="noopener noreferrer">in</a>
+        <a href="mailto:david@inbox-elevate.de" class="soc" title="E-Mail">✉</a>
+      </div>
+    </div>
+  </footer>
 
-  <!-- Three.js + GLTFLoader + DRACOLoader + OrbitControls -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/CustomEase.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <script src="/js/about-model.js" defer></script>
   <script src="/js/main.js" defer></script>
 </body>
 </html>

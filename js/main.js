@@ -214,22 +214,14 @@
   function getFooterHTML() {
     return `<div class="footer-grid">
       <div class="footer-brand">
-        <a href="/" class="logo" style="color:var(--cream);">
-          <svg viewBox="0 0 40 40" width="26" fill="none">
-            <path d="M8 32L34 8M34 8L14 6M34 8L32 28" stroke="#1dba6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M34 8L20 22" stroke="#1dba6e" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M20 22L18 32L23 26" stroke="#1dba6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          InboxElevate
-        </a>
-        <p>Mehr Anfragen. Mehr Bewerbungen. Spezialisiert auf Sicherheitsunternehmen.</p>
+        <p><strong>InboxElevate</strong><br>Mehr Anfragen. Mehr Bewerbungen. Spezialisiert auf Sicherheitsunternehmen.</p>
       </div>
       <div class="footer-col">
         <h5>Navigation</h5>
         <a href="/">Start</a>
         <a href="/leistungen">Leistungen</a>
-        <a href="/#prozess">Prozess</a>
-        <a href="/#ueber-uns">Über uns</a>
+        <a href="/prozess">Prozess</a>
+        <a href="/ueber-uns">Über uns</a>
         <a href="/tipps">Tipps</a>
       </div>
       <div class="footer-col">
@@ -240,16 +232,16 @@
       </div>
       <div class="footer-col">
         <h5>Kontakt</h5>
-        <a class="js-email-link" data-u="david" data-d="inbox-elevate.de">[E-Mail laden…]</a>
-        <a href="/#kontakt">Anfrage stellen</a>
-        <a href="/#datenschutz">Datenschutz</a>
+        <a href="mailto:${SITE_CONFIG.email}">${SITE_CONFIG.email}</a>
+        <a href="/kontakt">Anfrage stellen</a>
+        <a href="/datenschutz">Datenschutz</a>
       </div>
     </div>
     <div class="footer-bottom">
       <p>© 2026 InboxElevate. Alle Rechte vorbehalten.</p>
       <div class="socials">
-        <a href="${SITE_CONFIG.linkedin}" target="_blank" rel="noopener noreferrer" class="soc">in</a>
-        <a class="soc js-email-link" data-u="david" data-d="inbox-elevate.de">✉</a>
+        <a href="${SITE_CONFIG.linkedin}" target="_blank" rel="noopener noreferrer" class="soc" title="LinkedIn">in</a>
+        <a href="mailto:${SITE_CONFIG.email}" class="soc" title="Email">✉</a>
       </div>
     </div>`;
   }
@@ -406,7 +398,7 @@
       const cFormOk = document.getElementById('cFormOk');
       if (cForm) cForm.style.display = 'none';
       if (cFormOk) cFormOk.style.display = 'block';
-      showToast('Nachricht gesendet', 'Wir melden uns innerhalb von 48 Stunden.', 'success');
+      showToast('Nachricht gesendet', 'Wir melden uns innerhalb von 24 Stunden.', 'success');
     } catch {
       btn.disabled = false;
       btn.innerHTML = originalHtml;
@@ -1040,6 +1032,142 @@
     counterObserver.observe(homeStats);
   }
 
+  /* ── USP Handschrift-Animation ──
+     Zeichnet den USP-Satz Buchstabe für Buchstabe wie mit einem Stift, dann füllt
+     er sich ein. Die Buchstaben-Umrisse kommen aus der echten Schriftdatei
+     (opentype.js parst die TTF), nicht aus einer Web-Font – nur so lässt sich ein
+     Umriss überhaupt als Linie zeichnen. Läuft nur einmal, wenn der Bereich ins
+     Bild scrollt, und lädt Bibliothek + Schrift nur dann nach (keine Kosten auf
+     Unterseiten ohne diesen Bereich). */
+  const USP_OPENTYPE_CDN = 'https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js';
+  const USP_FONT_URL = '/assets/fonts/PermanentMarker-Regular.ttf';
+  const USP_EM = 100;
+  let uspOpentypePromise = null;
+  let uspFontPromise = null;
+
+  function loadUspOpentype() {
+    if (window.opentype) return Promise.resolve(window.opentype);
+    if (!uspOpentypePromise) {
+      uspOpentypePromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = USP_OPENTYPE_CDN;
+        script.async = true;
+        script.onload = () => window.opentype ? resolve(window.opentype) : reject(new Error('opentype.js lieferte kein Objekt'));
+        script.onerror = () => reject(new Error('opentype.js konnte nicht geladen werden'));
+        document.head.appendChild(script);
+      });
+    }
+    return uspOpentypePromise;
+  }
+
+  function loadUspFont() {
+    if (!uspFontPromise) {
+      uspFontPromise = fetch(USP_FONT_URL)
+        .then(res => { if (!res.ok) throw new Error('Font-Request fehlgeschlagen: ' + res.status); return res.arrayBuffer(); })
+        .then(buffer => window.opentype.parse(buffer));
+    }
+    return uspFontPromise;
+  }
+
+  function uspGlyphGeometry(text, font) {
+    const path = font.getPath(text, 0, USP_EM, USP_EM);
+    const box = path.getBoundingBox();
+    const pad = USP_EM * 0.12;
+    const full = path.toPathData(2);
+    return {
+      full,
+      contours: full.split(/(?=M)/).filter(d => d.trim().length > 1),
+      x: box.x1 - pad,
+      y: box.y1 - pad,
+      w: (box.x2 - box.x1) + pad * 2,
+      h: (box.y2 - box.y1) + pad * 2
+    };
+  }
+
+  function renderUspLine(el, font, delay, instant) {
+    const text = (el.textContent || '').trim();
+    if (!text) return delay;
+    const geom = uspGlyphGeometry(text, font);
+    const count = Math.max(1, geom.contours.length);
+    const duration = Math.min(2.6, Math.max(1.1, text.length * 0.052));
+    const ns = 'http://www.w3.org/2000/svg';
+
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `${geom.x} ${geom.y} ${geom.w} ${geom.h}`);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.height = '1.05em';
+    svg.style.width = `calc(1.05em * ${(geom.w / geom.h).toFixed(4)})`;
+
+    const fillPath = document.createElementNS(ns, 'path');
+    fillPath.setAttribute('d', geom.full);
+    fillPath.setAttribute('fill', 'currentColor');
+    fillPath.setAttribute('stroke', 'none');
+    fillPath.style.opacity = instant ? '1' : '0';
+    svg.appendChild(fillPath);
+
+    const strokePaths = geom.contours.map(d => {
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', 'currentColor');
+      p.setAttribute('stroke-width', '2.1');
+      p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(p);
+      return p;
+    });
+
+    el.innerHTML = '';
+    el.appendChild(svg);
+
+    if (instant) return delay;
+
+    const lengths = strokePaths.map(p => p.getTotalLength() || 1);
+    strokePaths.forEach((p, i) => {
+      p.style.strokeDasharray = String(lengths[i]);
+      p.style.strokeDashoffset = String(lengths[i]);
+    });
+
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      strokePaths.forEach((p, i) => {
+        const each = (duration / count) * 2.4;
+        const start = delay + (i / count) * duration;
+        p.style.transition = `stroke-dashoffset ${each.toFixed(3)}s ease-out ${start.toFixed(3)}s`;
+        p.style.strokeDashoffset = '0';
+      });
+      fillPath.style.transition = `opacity .45s ease-out ${(delay + duration * 0.72).toFixed(3)}s`;
+      fillPath.style.opacity = '1';
+    }));
+
+    return delay + duration + 0.45;
+  }
+
+  function playUspHandwriting(container) {
+    const lines = Array.prototype.slice.call(container.querySelectorAll('[data-usp-line]'));
+    if (!lines.length) return;
+    loadUspOpentype()
+      .then(loadUspFont)
+      .then(font => {
+        const instant = reducedMotion;
+        let nextDelay = instant ? 0 : 0.15;
+        lines.forEach(el => {
+          nextDelay = renderUspLine(el, font, nextDelay, instant) + (instant ? 0 : 0.25);
+        });
+      })
+      .catch(() => { /* Fallback bleibt: normaler Text, bereits im DOM */ });
+  }
+
+  function initUspHandwriting() {
+    const container = document.getElementById('uspHandwriting');
+    if (!container || !container.querySelector('[data-usp-line]')) return;
+    const io = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      playUspHandwriting(container);
+    }, { threshold: 0.4 });
+    io.observe(container);
+  }
+
   /* ── Preloader ── */
   function initPreloader() {
     if (!preloader) {
@@ -1061,6 +1189,265 @@
     });
   }
 
+  /* ── Vertrauens-Überschrift: Buchstaben wachsen in der Nähe der Maus ──
+     (Näherungs-Logik aus TextCursorProximity, nur der Größen-Effekt) */
+  function initTrustProximity() {
+    const heading = document.getElementById('home-trust-heading');
+    const section = heading && heading.closest('.home-trust');
+    if (!heading || !section || heading.dataset.proxBound === 'true') return;
+    if (reducedMotion || coarsePointerQuery.matches) return;
+    heading.dataset.proxBound = 'true';
+
+    const RADIUS = 130;
+    const MAX_SCALE = 1.35;
+    const FALLOFF = 'exponential'; // 'linear' | 'exponential' | 'gaussian'
+    const calculateFalloff = distance => {
+      const n = Math.min(Math.max(1 - distance / RADIUS, 0), 1);
+      if (FALLOFF === 'exponential') return n * n;
+      if (FALLOFF === 'gaussian') return Math.exp(-Math.pow(distance / (RADIUS / 2), 2) / 2);
+      return n;
+    };
+
+    const label = heading.textContent.replace(/\s+/g, ' ').trim();
+    const letters = [];
+    (function split(node) {
+      Array.from(node.childNodes).forEach(child => {
+        if (child.nodeType === Node.ELEMENT_NODE) { if (child.tagName !== 'BR') split(child); return; }
+        if (child.nodeType !== Node.TEXT_NODE) return;
+        const frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const word = document.createElement('span');
+          word.className = 'prox-word';
+          word.setAttribute('aria-hidden', 'true');
+          Array.from(part).forEach(ch => {
+            const l = document.createElement('span');
+            l.className = 'prox-letter';
+            l.textContent = ch;
+            word.appendChild(l);
+            letters.push(l);
+          });
+          frag.appendChild(word);
+        });
+        child.replaceWith(frag);
+      });
+    })(heading);
+    const sr = document.createElement('span');
+    sr.className = 'visually-hidden';
+    sr.textContent = label;
+    heading.appendChild(sr);
+
+    let mx = -9999, my = -9999, raf = 0, active = false;
+    const tick = () => {
+      const rects = letters.map(l => l.getBoundingClientRect()); // erst alles lesen ...
+      letters.forEach((l, i) => {                                 // ... dann schreiben
+        const r = rects[i];
+        const p = calculateFalloff(Math.hypot(r.left + r.width / 2 - mx, r.top + r.height / 2 - my));
+        l.style.transform = p > 0.001 ? `scale(${1 + p * (MAX_SCALE - 1)})` : '';
+      });
+      raf = active ? requestAnimationFrame(tick) : 0;
+    };
+    section.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY;
+      if (!raf) { active = true; raf = requestAnimationFrame(tick); }
+    });
+    section.addEventListener('pointerleave', () => { mx = my = -9999; active = false; tick(); });
+  }
+
+  /* ── Vertrauens-Himmel: Sonne und Wolken decken ihre Aussage auf ── */
+  function initTrustSky() {
+    const section = document.querySelector('.home-trust');
+    const stage = section && section.querySelector('[data-sky]');
+    const zone = section && section.querySelector('.sky-zone');
+    if (!stage || !zone || stage.dataset.skyBound === 'true') return;
+    stage.dataset.skyBound = 'true';
+
+    const objs = Array.from(stage.querySelectorAll('[data-sky-obj]'));
+    const reveal = stage.querySelector('.sky-reveal');
+    const rvTitle = reveal.querySelector('.rv-title');
+    const rvText = reveal.querySelector('.rv-text');
+    const live = stage.querySelector('[data-sky-live]');
+    const fadeOut = Array.from(section.querySelectorAll('.trust-head, .trust-body'));
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const narrow = () => window.innerWidth <= 900;
+    const POOL = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+?';
+    let state = 'rest', active = null, token = 0, timers = [];
+
+    /* Ruhezone (rechts unten) an die CSS-Variablen übergeben */
+    const setZone = () => {
+      const s = stage.getBoundingClientRect(), z = zone.getBoundingClientRect();
+      stage.style.setProperty('--zx', (z.left - s.left) + 'px');
+      stage.style.setProperty('--zy', (z.top - s.top) + 'px');
+      stage.style.setProperty('--zw', z.width + 'px');
+      stage.style.setProperty('--zh', z.height + 'px');
+    };
+    setZone();
+    if ('ResizeObserver' in window) new ResizeObserver(setZone).observe(section);
+    window.addEventListener('resize', setZone);
+
+    /* Hinweis neben dem Mauszeiger */
+    let tip = null;
+    const tipText = () => state === 'rest' ? 'Klicke, um es aufzudecken' : 'Klicke, um zurückzukehren';
+    if (fine) {
+      tip = document.createElement('div');
+      tip.className = 'cursor-note';
+      tip.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(tip);
+    }
+    const moveTip = e => {
+      const w = tip.offsetWidth;
+      const x = e.clientX + 18 + w > window.innerWidth ? e.clientX - 18 - w : e.clientX + 18;
+      tip.style.transform = `translate3d(${x}px, ${e.clientY + 20}px, 0)`;
+    };
+    const bindTip = el => {
+      if (!tip) return;
+      el.addEventListener('pointerenter', e => {
+        if (state === 'returning') return;
+        tip.textContent = tipText(); moveTip(e); tip.classList.add('on');
+      });
+      el.addEventListener('pointermove', moveTip);
+      el.addEventListener('pointerleave', () => tip.classList.remove('on'));
+    };
+
+    /* Entschlüsseln: Wörter behalten ihre Breite, damit nichts springt */
+    const build = (el, text) => {
+      el.textContent = '';
+      const words = text.split(' ').map(w => {
+        const box = document.createElement('span'), ok = document.createElement('span'), bad = document.createElement('span');
+        box.className = 'dc-w'; bad.className = 'dc-x'; ok.textContent = w;
+        box.append(ok, bad);
+        el.append(box, document.createTextNode(' '));
+        return { w, box, ok, bad, t: [] };
+      });
+      words.forEach(o => { o.box.style.width = o.box.getBoundingClientRect().width + 'px'; o.ok.textContent = ''; });
+      return words;
+    };
+    const run = (words, ms, myToken, done) => {
+      const total = words.reduce((n, o) => n + o.w.length, 0) || 1;
+      let idx = 0;
+      words.forEach(o => { for (let i = 0; i < o.w.length; i++) o.t[i] = (idx++ / total) * ms * .7 + Math.random() * ms * .3; });
+      const start = performance.now();
+      (function frame(now) {
+        if (myToken !== token) return;
+        let all = true;
+        words.forEach(o => {
+          let n = 0;
+          while (n < o.w.length && now - start >= o.t[n]) n++;
+          if (n < o.w.length) all = false;
+          let junk = '';
+          for (let i = n; i < o.w.length; i++) junk += POOL[(Math.random() * POOL.length) | 0];
+          o.ok.textContent = o.w.slice(0, n);
+          o.bad.textContent = junk;
+        });
+        if (all) { words.forEach(o => { o.box.style.width = ''; }); if (done) done(); return; }
+        requestAnimationFrame(frame);
+      })(start);
+    };
+
+    const stopTimers = () => { token++; timers.forEach(clearTimeout); timers = []; };
+
+    function open(obj) {
+      if (state !== 'rest') return;
+      state = 'going';
+      active = obj;
+      const kind = obj.dataset.skyObj, title = obj.dataset.title, text = obj.dataset.text;
+      const s = stage.getBoundingClientRect(), r = obj.getBoundingClientRect();
+      const tw = kind === 'sun'
+        ? (narrow() ? s.width * .95 : Math.min(window.innerHeight * .5, 440)) / parseFloat(obj.dataset.body)
+        : (narrow() ? s.width * 1.6 : Math.min(s.width * (s.width < 1200 ? .72 : .58), 840));
+      stage.style.setProperty('--tw', tw + 'px');
+      stage.dataset.active = kind;
+      stage.classList.add('is-detail');
+      section.classList.add('is-detail');
+      fadeOut.forEach(el => el.setAttribute('inert', ''));
+
+      obj.classList.add('is-active');
+      /* Ziel: der freie Textbereich des Objekts (data-box) liegt in der Himmelsmitte */
+      const k = tw / r.width, th = r.height * k;
+      const [bx0, by0, bx1, by1] = obj.dataset.box.split(',').map(Number);
+      const fx = (bx0 + bx1) / 2, fy = (by0 + by1) / 2;
+      obj.style.setProperty('--dx', (s.left + s.width / 2 - (r.left + r.width / 2) - (fx - .5) * tw) + 'px');
+      obj.style.setProperty('--dy', (s.top + s.height / 2 - (r.top + r.height / 2) - (fy - .5) * th) + 'px');
+      obj.style.setProperty('--k', k);
+      const pad = .07;   /* kleiner Abstand zum Rand des freien Bereichs */
+      const boxW = (bx1 - bx0) * tw * (1 - 2 * pad), boxH = (by1 - by0) * th * (1 - 2 * pad);
+      objs.filter(o => o !== obj).forEach(o => {
+        const rr = o.getBoundingClientRect();
+        const left = rr.left + rr.width / 2 < s.left + s.width / 2;
+        o.classList.add('is-away');
+        o.setAttribute('inert', '');
+        o.style.setProperty('--dx', (left ? -1 : 1) * s.width * .55 + 'px');
+        o.style.setProperty('--dy', (o.dataset.skyObj === 'sun' ? -s.height * .5 : 0) + 'px');
+      });
+      obj.querySelector('.o-hit').setAttribute('aria-label', 'Zurück zur Übersicht');
+      if (tip) tip.textContent = tipText();
+
+      /* Text vorbereiten, damit die Größe von Anfang an feststeht */
+      const myToken = token;
+      reveal.style.setProperty('--rw', boxW + 'px');
+      rvTitle.textContent = title; rvText.textContent = text;
+      let fs = narrow() ? 15 : Math.min(19, Math.max(14, window.innerWidth * .0125));
+      reveal.style.setProperty('--rfs', fs + 'px');
+      for (let i = 0; i < 40 && fs > 11 && reveal.getBoundingClientRect().height > boxH; i++) {
+        fs -= .5; reveal.style.setProperty('--rfs', fs + 'px');   /* Schrift verkleinern, bis alles ins Feld passt */
+      }
+      const tWords = build(rvTitle, title), pWords = build(rvText, text);
+      const cy = s.top + s.height / 2;
+      if (cy < window.innerHeight * .25 || cy > window.innerHeight * .75) {
+        window.scrollBy({ top: cy - window.innerHeight / 2, behavior: reducedMotion ? 'auto' : 'smooth' });
+      }
+      timers.push(setTimeout(() => {
+        state = 'detail';
+        reveal.classList.add('show');
+        const finish = () => { live.textContent = title + '. ' + text; };
+        if (reducedMotion) {
+          tWords.forEach(o => { o.box.style.width = ''; o.ok.textContent = o.w; });
+          pWords.forEach(o => { o.box.style.width = ''; o.ok.textContent = o.w; });
+          finish(); return;
+        }
+        run(tWords, 650, myToken, () => run(pWords, 1700, myToken, finish));
+      }, reducedMotion ? 0 : 1250));
+    }
+
+    function back() {
+      if (state === 'rest' || state === 'returning') return;
+      stopTimers();
+      state = 'returning';
+      const obj = active;
+      reveal.classList.remove('show');
+      stage.classList.remove('is-detail');
+      section.classList.remove('is-detail');
+      fadeOut.forEach(el => el.removeAttribute('inert'));
+      objs.forEach(o => {
+        ['--dx', '--dy', '--k'].forEach(p => o.style.removeProperty(p));
+        o.classList.remove('is-active', 'is-away');
+        o.removeAttribute('inert');
+      });
+      obj.querySelector('.o-hit').setAttribute('aria-label', obj.dataset.title + ': aufdecken');
+      if (tip) tip.classList.remove('on');
+      timers.push(setTimeout(() => {
+        state = 'rest';
+        active = null;
+        stage.removeAttribute('data-active');
+        rvTitle.textContent = ''; rvText.textContent = ''; live.textContent = '';
+        obj.querySelector('.o-hit').focus({ preventScroll: true });
+      }, reducedMotion ? 0 : 1800));
+    }
+
+    objs.forEach(o => {
+      const hit = o.querySelector('.o-hit');
+      hit.addEventListener('click', () => { if (state === 'rest') open(o); else back(); });
+      bindTip(hit);
+    });
+    stage.querySelectorAll('.amb img').forEach(u => {
+      u.addEventListener('click', () => { if (stage.classList.contains('is-detail')) back(); });
+      bindTip(u);
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
+  }
+
   /* ── Boot ── */
   injectNav();
   initFullscreenMenu();
@@ -1070,8 +1457,11 @@
   initHeroOrbAnimation();
   observeScrambleTargets();
   initCounters();
+  initUspHandwriting();
   initBrandAnimation();
   initMagneticButtons();
+  initTrustProximity();
+  initTrustSky();
   initSpotlights();
   initPreloader();
   initGsapInteractions();
