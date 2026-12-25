@@ -7,9 +7,10 @@
    Einheiten: Meter. x = rechts, y = oben, z = zur Straße hin.
    Alle Oberflächen werden beim Start gezeichnet, es gibt keine Bilddateien.
    ========================================================================== */
-import * as THREE from './vendor/three.min.js?v=ccac61ba';
-import { carFactory } from './fahrzeug.js?v=ccac61ba';
-import { roomsMaterial, wetMaterial, beamMaterial, gradeShader } from './scene-materials.js?v=ccac61ba';
+import * as THREE from './vendor/three.min.js?v=6c1bccf4';
+import { carFactory } from './fahrzeug.js?v=6c1bccf4';
+import { roomsMaterial, wetMaterial, beamMaterial, gradeShader } from './scene-materials.js?v=6c1bccf4';
+import { weather, snowOn, snowfall, rainfall } from './wetter.js?v=6c1bccf4';
 
 export const DEFAULT_SIGN = 'Ihr Sicherheitsunternehmen';
 
@@ -149,7 +150,7 @@ const slabs = (repeat, cols = 4, rows = 4) => { const rnd = seeded(21); return c
   for (let j = 0; j < rows; j++) g.fillRect(0, j * h / rows, w, 3);
 }, { repeat }); };
 
-function foliage(seed) {
+function foliage(seed, winter = false) {
   const rnd = seeded(seed);
   return canvasTexture(1024, 1280, (g, W, H) => {
     g.clearRect(0, 0, W, H);
@@ -163,6 +164,19 @@ function foliage(seed) {
       for (let i = 0; i < 3; i++) branch(nx, ny, a + (rnd() - 0.5) * 1.5, len * (0.5 + rnd() * 0.2), width * 0.62);
     };
     branch(w / 2, h, -Math.PI / 2, 150, 15);
+    if (winter) {
+      const twig = (x, y, a, len, width) => {
+        const nx = x + Math.cos(a) * len, ny = y + Math.sin(a) * len;
+        g.strokeStyle = '#211d19'; g.lineWidth = width; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
+        /* Schnee liegt oben auf den flacheren Ästen */
+        g.strokeStyle = `rgba(214,224,236,${0.35 + 0.6 * Math.abs(Math.cos(a))})`; g.lineWidth = width * 0.55;
+        g.beginPath(); g.moveTo(x, y - width * 0.45); g.lineTo(nx, ny - width * 0.45); g.stroke();
+        if (width < 1) return;
+        for (let i = 0; i < 3; i++) twig(nx, ny, a + (rnd() - 0.5) * 1.7, len * (0.62 + rnd() * 0.2), width * 0.6);
+      };
+      for (let i = 0; i < 7; i++) twig(w / 2, h - 110 - rnd() * 70, -Math.PI / 2 + (i - 3) * 0.36 + (rnd() - 0.5) * 0.3, 70 + rnd() * 30, 6);
+      return;
+    }
     /* Krone aus einzelnen Laubballen, oben heller, dazwischen Lücken */
     const clumps = [];
     for (let i = 0; i < 46; i++) { const a = rnd() * 7, r = Math.pow(rnd(), 0.55) * 0.86; clumps.push([Math.cos(a) * r, Math.sin(a) * r * 0.94, 0.16 + rnd() * 0.2]); }
@@ -185,6 +199,10 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
+  let sun = weather();
+  const climate = { uSnow: { value: sun.snow }, uTime: { value: 0 }, uTone: { value: 1 } };
+  const air = { uDay: { value: 0 }, uDeep: { value: 0 }, uGold: { value: 0 }, uGrey: { value: 0 } };
+
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(FOG, 55, 210);
   const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 420);
@@ -193,10 +211,11 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
 
   /* ── Himmel: Verlauf mit feinen Wolken, dient auch als Spiegelbild im Glas ── */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 40, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: air,
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `
       varying vec3 d;
+      uniform float uDay, uDeep, uGold, uGrey;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
         return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
@@ -209,20 +228,36 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
         c += vec3(.10,.105,.11) * exp(-max(y, 0.) * 5.);
         float cl = smoothstep(.46, .82, fbm(n.xz / (abs(y) + .16) * vec2(.7, 1.7)));
         c = mix(c, c * .62 + vec3(.075,.06,.055) * (west + .25), cl * .6 * smoothstep(0., .14, y));
+        /* Nacht: dunkler, ohne Abendschein */
+        c = mix(c, vec3(.018, .030, .055) + vec3(.16, .10, .065) * exp(-max(y, 0.) * 7.), uDeep * .75);
+        /* Tag: Blau im Sommer, geschlossene helle Wolkendecke im Winter */
+        float h = smoothstep(.0, .5, y);
+        vec3 clear = mix(vec3(.56, .68, .82), vec3(.14, .32, .66), h);
+        vec3 grey = mix(vec3(.60, .64, .70), vec3(.36, .42, .52), h);
+        vec3 tag = mix(clear, grey, uGrey);
+        tag = mix(tag, mix(vec3(.85, .87, .90), vec3(.70, .73, .78), uGrey), cl * mix(.75, .5, uGrey) * smoothstep(0., .14, y));
+        c = mix(c, tag, uDay);
+        c += vec3(.55, .22, .07) * uGold * exp(-max(y, 0.) * 7.) * (.35 + west) * (1. - .5 * uGrey);
         c += (hash(gl_FragCoord.xy) - .5) * .004;
         gl_FragColor = vec4(c, 1.);
       }`
   }));
   sky.rotation.y = 0;
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   const envGround = new THREE.Mesh(new THREE.CylinderGeometry(290, 290, 1, 24), new THREE.MeshBasicMaterial({ color: '#0d1013' }));
   envGround.position.y = -4;
-  envScene.add(sky, envGround);
-  scene.environment = pmrem.fromScene(envScene, 0.01, 0.1, 500).texture;
+  envScene.add(sky.clone(), envGround);
+  let envTarget = null;
+  const renderEnv = () => {
+    envGround.material.color.set('#0d1013').lerp(new THREE.Color(sun.snow > 0.5 ? '#8a939c' : '#4a5050'), sun.day);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    envTarget?.dispose();
+    envTarget = pmrem.fromScene(envScene, 0.01, 0.1, 500);
+    scene.environment = envTarget.texture;
+    pmrem.dispose();
+  };
   scene.environmentIntensity = 1.5;
-  pmrem.dispose();
   scene.add(sky);
 
   /* ── Hilfen ── */
@@ -278,6 +313,7 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     const l = new THREE.PointLight(color, power, range, 1.9);
     l.position.set(x, y, z);
     world.add(l);
+    lamps.push([l, power]);
     return l;
   }
   const haloTex = canvasTexture(128, 128, (g, w) => {
@@ -287,16 +323,20 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     r.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = r; g.fillRect(0, 0, w, w);
   });
+  const halos = [], lamps = [], glows = [];
   function halo(color, size, x, y, z, opacity) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
     s.scale.setScalar(size);
     s.position.set(x, y, z);
     world.add(s);
+    s.userData.opacity = opacity;
+    halos.push(s);
     return s;
   }
 
   /* ── Tageslicht-Rest ── */
-  scene.add(new THREE.HemisphereLight('#9fb6cc', '#1b1f23', 0.85));
+  const hemi = new THREE.HemisphereLight('#9fb6cc', '#1b1f23', 0.85);
+  scene.add(hemi);
   const key = new THREE.DirectionalLight('#bcd0e6', 0.95);
   key.position.set(-34, 40, 34);
   key.castShadow = true;
@@ -538,7 +578,9 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     else g.fillStyle = '#fffaf2';
     g.fillText(sign, x, h / 2 + 4);
   });
-  plane(21, 3.08, 14.6, 6.12, -0.93, new THREE.MeshBasicMaterial({ map: signShape(true), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.34 }));
+  const signGlow = new THREE.MeshBasicMaterial({ map: signShape(true), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.34 });
+  glows.push([signGlow, 0.34]);
+  plane(21, 3.08, 14.6, 6.12, -0.93, signGlow);
   /* Seiten der Buchstaben: gestapelte Lagen ergeben die Tiefe eines echten Profilbuchstabens */
   const sideMat = new THREE.MeshBasicMaterial({ map: signShape(false), color: '#6b5c4a', alphaTest: 0.5, transparent: false });
   for (let i = 0; i < 9; i++) plane(21, 3.08, 14.6, 6.12, -0.9 + i * 0.021, sideMat);
@@ -674,6 +716,7 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     const m = plane(w, d, x, 0.06, z, new THREE.MeshBasicMaterial({ map: haloTex, color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), parent);
     m.rotation.x = -Math.PI / 2;
     notMirrored.push(m);
+    glows.push([m.material, opacity]);
     return m;
   }
   /* Pollerleuchten an Einfahrt und Fußweg */
@@ -712,7 +755,7 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
   });
 
   /* ── Bäume ── */
-  const crowns = [3, 11, 27].map(s => std('#ffffff', 1, 0, { map: foliage(s), alphaTest: 0.35, side: THREE.DoubleSide, envMapIntensity: 0.5 }));
+  const crowns = [3, 11, 27].map(s => std('#ffffff', 1, 0, { map: foliage(s, sun.snow > 0.5), alphaTest: 0.35, side: THREE.DoubleSide, envMapIntensity: 0.5 }));
   const treePlane = new THREE.PlaneGeometry(1, 1);
   const rndTree = seeded(99);
   const trees = [];
@@ -735,14 +778,15 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     if (rndCity() > 0.45) city.push([w * (0.3 + rndCity() * 0.4), 2 + rndCity() * 4, 6, x + (rndCity() - 0.5) * w * 0.4, h - 1, z]);
     if (rndCity() > 0.8) city.push([0.25, 7, 0.25, x, h + 1, z]);
   }
-  boxes(city, std('#28343f', 1, 0, { emissive: '#ffffff', emissiveIntensity: 0.75, emissiveMap: canvasTexture(256, 256, (g, w, h) => {
+  const cityMat = std('#28343f', 1, 0, { emissive: '#ffffff', emissiveIntensity: 0.75, emissiveMap: canvasTexture(256, 256, (g, w, h) => {
     const rnd = seeded(17);
     g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
     for (let y = 8; y < h; y += 14) for (let x = 6; x < w; x += 12) if (rnd() > 0.8) {
       g.fillStyle = rnd() > 0.3 ? `rgba(255,206,150,${0.35 + rnd() * 0.65})` : `rgba(200,222,240,${0.3 + rnd() * 0.5})`;
       g.fillRect(x, y, 6, 7);
     }
-  }) }), false);
+  }) });
+  boxes(city, cityMat, false);
 
   /* ── Fahrzeuge ── (Bau der Karosserien: fahrzeug.js) */
   const cars = carFactory({ font: FONT });
@@ -822,6 +866,62 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     });
   }
 
+  /* ── Schnee ── Glas, Räume, Decals und Fahrbahnmarkierungen bleiben ausgenommen */
+  const snowed = new Set(notMirrored.filter(m => m.isInstancedMesh).map(m => m.material));
+  world.traverse(o => {
+    if (!o.isMesh) return;
+    for (const m of [].concat(o.material)) {
+      const key = m.customProgramCacheKey();
+      if (snowed.has(m) || !m.isMeshStandardMaterial || m.transparent || key.startsWith('rooms-')) continue;
+      snowOn(m, climate, key === 'wet');
+      snowed.add(m);
+    }
+  });
+  const flakes = snowfall(climate, window.innerWidth < 700 ? 8000 : 14000);
+  world.add(flakes);
+  /* Regen nur in Bewegung: stehende Striche sähen wie Kratzer aus */
+  const drops = rainfall(climate, window.innerWidth < 700 ? 6000 : 11000);
+  world.add(drops);
+  const showWeather = on => {
+    flakes.visible = on && climate.uSnow.value > 0.01;
+    drops.visible = on && !reducedMotion && climate.uSnow.value < 0.99;
+  };
+
+  /* ── Tageslicht ── Ausgangswerte sind die blaue Stunde, von dort zu Nacht oder Tag */
+  const fogDay = new THREE.Color('#aab6c4'), fogNight = new THREE.Color('#151d27'), goldLight = new THREE.Color('#ffb271');
+  const dusk = new THREE.Vector3(-34, 40, 34);
+  function applySun() {
+    const { day, deep, gold, lamps: on, snow } = sun;
+    const mix = (a, b, t) => a + (b - a) * t;
+    climate.uSnow.value = snow;
+    climate.uTone.value = mix(0.5, 0.95, day);
+    showWeather(true);
+    air.uDay.value = day;
+    air.uDeep.value = deep;
+    air.uGold.value = gold;
+    air.uGrey.value = snow;
+    scene.fog.color.set(FOG).lerp(fogNight, deep).lerp(fogDay, day);
+    const haze = day * (1 - snow);
+    scene.fog.near = mix(55, 95, haze);
+    scene.fog.far = mix(210, 300, haze);
+    hemi.color.set('#9fb6cc').lerp(new THREE.Color('#dfe9f5'), day);
+    hemi.groundColor.set('#1b1f23').lerp(new THREE.Color(snow > 0.5 ? '#8d959d' : '#575c52'), day);
+    hemi.intensity = mix(mix(0.85, 0.6, deep), mix(2.1, 1.6, snow), day);
+    key.color.set('#bcd0e6').lerp(new THREE.Color('#fff2df'), day).lerp(goldLight, gold * 0.7);
+    key.intensity = mix(mix(0.95, 0.6, deep), mix(2.8, 1.2, snow), day);
+    key.position.copy(dusk).lerp(tmpSun.set(sun.east * 46, 14 + Math.max(sun.elevation, 0) * 0.75, 30), day);
+    renderer.toneMappingExposure = mix(1.3, mix(1.0, 0.92, snow), day);
+    lamps.forEach(([l, power]) => { l.intensity = power * mix(0.12, 1, on); });
+    halos.forEach(h => { h.material.opacity = h.userData.opacity * on; });
+    glows.forEach(([m, opacity]) => { m.opacity = opacity * mix(0.06, 1, on); });
+    beam.uniforms.c.value.set(WARM).multiplyScalar(0.085 * on * (1 + snow));
+    cityMat.emissiveIntensity = mix(0.75, 0.1, day);
+    renderEnv();
+    renderer.shadowMap.needsUpdate = true;
+  }
+  const tmpSun = new THREE.Vector3();
+  applySun();
+
   /* ── Bildausgabe: Kantenglättung, Leuchten heller Flächen, Tonwerte ── */
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new THREE.EffectComposer(renderer, target);
@@ -851,15 +951,21 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
   }
 
   /* Rundumbild der fertigen Szene vom Hof aus: Darin spiegeln sich Lack und Felgen */
-  {
+  let probeTarget = null;
+  function reflectCars() {
+    showWeather(false);
     parked.forEach(c => { c.visible = false; });
     mirror.uMirrorOn.value = 0;
     const probe = new THREE.PMREMGenerator(renderer);
-    cars.reflect(probe.fromScene(scene, 0, 0.3, 400, { size: 256, position: new THREE.Vector3(11, 1.5, 11.5) }).texture);
+    probeTarget?.dispose();
+    probeTarget = probe.fromScene(scene, 0, 0.3, 400, { size: 256, position: new THREE.Vector3(11, 1.5, 11.5) });
+    cars.reflect(probeTarget.texture);
     probe.dispose();
+    showWeather(true);
     mirror.uMirrorOn.value = 1;
     parked.forEach(c => { c.visible = true; });
   }
+  reflectCars();
 
   /* ── Zustand ── */
   const from = { p: new THREE.Vector3(), t: new THREE.Vector3() };
@@ -965,6 +1071,7 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
       c.userData.wheels.forEach(w => { w.spin.rotation.z = -w.side * (t - 150) / c.userData.radius; });
       c.visible = !reducedMotion && t < 300;
     });
+    climate.uTime.value = reducedMotion ? 0 : clock;
     beacon.material.opacity = reducedMotion ? 0.5 : 0.18 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(clock * 2.2), 4);
     grade.uniforms.time.value = clock % 7;
 
@@ -991,6 +1098,16 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     raf = requestAnimationFrame(loop);
   }
 
+  /* Uhr mitlaufen lassen: erst neu rechnen, wenn sich sichtbar etwas geändert hat */
+  const timer = setInterval(() => {
+    const next = weather();
+    if (['day', 'deep', 'gold', 'lamps', 'snow'].every(k => Math.abs(next[k] - sun[k]) < 0.02)) return;
+    sun = next;
+    applySun();
+    reflectCars();
+    if (!running) draw(0);
+  }, 60000);
+
   return {
     resize,
     checkpoints: markers.map(m => m.at),
@@ -1008,6 +1125,6 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     /* Dauerbetrieb nur ohne „Bewegung reduzieren“, sonst Einzelbilder */
     start() { if (running || reducedMotion) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); },
     stop() { running = false; cancelAnimationFrame(raf); },
-    dispose() { this.stop(); mirrorTarget.dispose(); composer.dispose(); renderer.dispose(); }
+    dispose() { this.stop(); clearInterval(timer); envTarget.dispose(); probeTarget.dispose(); mirrorTarget.dispose(); composer.dispose(); renderer.dispose(); }
   };
 }

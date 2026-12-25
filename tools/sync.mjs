@@ -17,7 +17,7 @@ const logo = `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-
 
 /* Versionsnummer aus dem Inhalt von CSS und Skripten: nach jeder Änderung laden
    Besucher die neuen Dateien, statt alte aus dem Zwischenspeicher zu mischen */
-const scripts = ['js/site.js', 'js/scene.js', 'js/scene-materials.js', 'js/bewegung.js', 'js/himmel.js', 'js/fahrzeug.js'];
+const scripts = ['js/site.js', 'js/scene.js', 'js/scene-materials.js', 'js/bewegung.js', 'js/himmel.js', 'js/fahrzeug.js', 'js/wetter.js'];
 const hash = createHash('sha256');
 for (const p of ['css/site.css', 'js/vendor/three.min.js', ...scripts]) hash.update((await readFile(file(p), 'utf8')).replace(/\?v=\w+/g, ''));
 const version = hash.digest('hex').slice(0, 8);

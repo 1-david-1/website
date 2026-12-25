@@ -3,7 +3,7 @@
    wetMaterial     nasser Belag mit Pfützen, spiegelt das gerenderte Spiegelbild
    beamMaterial    Lichtkegel in feuchter Luft
    gradeShader     Abschluss: Vignette, feines Korn, Tonung */
-import * as THREE from './vendor/three.min.js?v=ccac61ba';
+import * as THREE from './vendor/three.min.js?v=6c1bccf4';
 
 const NOISE = `
   float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
