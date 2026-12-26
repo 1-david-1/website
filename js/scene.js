@@ -7,10 +7,10 @@
    Einheiten: Meter. x = rechts, y = oben, z = zur Straße hin.
    Alle Oberflächen werden beim Start gezeichnet, es gibt keine Bilddateien.
    ========================================================================== */
-import * as THREE from './vendor/three.min.js?v=6c1bccf4';
-import { carFactory } from './fahrzeug.js?v=6c1bccf4';
-import { roomsMaterial, wetMaterial, beamMaterial, gradeShader } from './scene-materials.js?v=6c1bccf4';
-import { weather, snowOn, snowfall, rainfall } from './wetter.js?v=6c1bccf4';
+import * as THREE from './vendor/three.min.js?v=bdb3ed59';
+import { carFactory } from './fahrzeug.js?v=bdb3ed59';
+import { roomsMaterial, wetMaterial, beamMaterial, gradeShader } from './scene-materials.js?v=bdb3ed59';
+import { weather, snowOn, snowfall, rainfall } from './wetter.js?v=bdb3ed59';
 
 export const DEFAULT_SIGN = 'Ihr Sicherheitsunternehmen';
 
@@ -36,6 +36,10 @@ const RED = '#e0362c';
 const FOG = '#3a4a5a';
 const FONT = '"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif';
 
+/* Sparstufen: Auflösung und jedes wievielte Bild die Spiegelung neu berechnet */
+const LEVELS = [{ scale: 1, mirror: 1 }, { scale: 1, mirror: 2 }, { scale: 0.9, mirror: 2 }, { scale: 0.8, mirror: 3 }];
+const MAX_PIXELS = 4.5e6;
+
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const ease = t => t * t * (3 - 2 * t);
 
@@ -58,8 +62,15 @@ function canvasTexture(w, h, draw, { color = true, repeat = null } = {}) {
   return tex;
 }
 
+/* Gleiche Oberfläche in anderer Kachelung: Das Bild liegt nur einmal im Speicher */
+const tiled = (tex, repeat) => {
+  const copy = tex.clone();
+  copy.repeat.set(...repeat);
+  return copy;
+};
+
 /* ── Gezeichnete Oberflächen ── */
-function asphalt(repeat) {
+function asphalt() {
   const rnd = seeded(31);
   return canvasTexture(512, 512, (g, w, h) => {
     g.fillStyle = '#8c8c8c'; g.fillRect(0, 0, w, h);
@@ -76,7 +87,7 @@ function asphalt(repeat) {
       g.fillStyle = `rgba(${v},${v},${v},.35)`;
       g.fillRect(rnd() * w, rnd() * h, 1.6, 1.6);
     }
-  }, { color: false, repeat });
+  }, { color: false, repeat: [1, 1] });
 }
 
 const ribbed = repeat => canvasTexture(64, 8, (g, w, h) => {
@@ -139,7 +150,7 @@ const leaves = () => { const rnd = seeded(44); return canvasTexture(512, 256, (g
     g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 3 + rnd() * 4, 1.8 + rnd() * 2, rnd() * 3, 0, 7); g.fill();
   }
 }); };
-const slabs = (repeat, cols = 4, rows = 4) => { const rnd = seeded(21); return canvasTexture(512, 512, (g, w, h) => {
+const slabs = (cols, rows) => { const rnd = seeded(21); return canvasTexture(512, 512, (g, w, h) => {
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
     const v = 168 + rnd() * 34 | 0;
     g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(i * w / cols, j * h / rows, w / cols, h / rows);
@@ -148,7 +159,7 @@ const slabs = (repeat, cols = 4, rows = 4) => { const rnd = seeded(21); return c
   g.fillStyle = 'rgba(40,40,42,.85)';
   for (let i = 0; i < cols; i++) g.fillRect(i * w / cols, 0, 3, h);
   for (let j = 0; j < rows; j++) g.fillRect(0, j * h / rows, w, 3);
-}, { repeat }); };
+}, { repeat: [1, 1] }); };
 
 function foliage(seed, winter = false) {
   const rnd = seeded(seed);
@@ -359,8 +370,9 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     return mesh;
   };
   flat(new THREE.Mesh(new THREE.PlaneGeometry(520, 420), std('#4a5442', 1, 0, { map: lawn([104, 84]), envMapIntensity: 0.4 })), 0, 0, 0);
+  const asphaltTex = asphalt(), slabTex = slabs(4, 4), roofTex = slabs(1, 1);
   const paving = (w, d, x, z, color, rough, wet, y = 0.02) => {
-    const tex = asphalt([w / 7, d / 7]);
+    const tex = tiled(asphaltTex, [w / 7, d / 7]);
     flat(new THREE.Mesh(new THREE.PlaneGeometry(w, d), wetMaterial({ color, roughness: rough, metalness: 0.02, map: tex, roughnessMap: tex, bumpMap: tex, bumpScale: 0.35 }, mirror, wet)), x, y, z);
   };
   paving(360, 9, 0, 31.4, '#4a4f54', 0.85, 0.9);
@@ -368,7 +380,7 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
   paving(65.6, 41, 0, -2.2, '#4f5459', 0.8, 1);
   /* Gehweg an der Straße und Plattenstreifen vor den Gebäuden */
   const walk = (w, d, x, z, tile = 2) => {
-    const tex = slabs([w / tile, d / tile]);
+    const tex = tiled(slabTex, [w / tile, d / tile]);
     flat(new THREE.Mesh(new THREE.PlaneGeometry(w, d), wetMaterial({ color: '#767b7e', roughness: 0.85, map: tex, bumpMap: tex, bumpScale: 0.5 }, mirror, 0.45)), x, 0.045, z);
   };
   walk(150, 1.7, -79.2, 25.8); walk(150, 1.7, 79.2, 25.8);
@@ -457,7 +469,7 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
   box(2.6, 0.03, 0.9, -6.6, 0.06, -1.55, M.black, world, false);
   /* Dach: Dachbahnen, Geländer, Technik, Solarfeld */
   const roofing = (w, d, x, y, z, tile = 3) => {
-    const m = plane(w, d, x, y, z, std('#6d767c', 0.95, 0, { map: slabs([w / tile, d / 40], 1, 1), envMapIntensity: 0.45 }));
+    const m = plane(w, d, x, y, z, std('#6d767c', 0.95, 0, { map: tiled(roofTex, [w / tile, d / 40]), envMapIntensity: 0.45 }));
     m.rotation.x = -Math.PI / 2;
     m.receiveShadow = true;
   };
@@ -578,13 +590,14 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     else g.fillStyle = '#fffaf2';
     g.fillText(sign, x, h / 2 + 4);
   });
+  const signFace = signShape(false);
   const signGlow = new THREE.MeshBasicMaterial({ map: signShape(true), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.34 });
   glows.push([signGlow, 0.34]);
   plane(21, 3.08, 14.6, 6.12, -0.93, signGlow);
   /* Seiten der Buchstaben: gestapelte Lagen ergeben die Tiefe eines echten Profilbuchstabens */
-  const sideMat = new THREE.MeshBasicMaterial({ map: signShape(false), color: '#6b5c4a', alphaTest: 0.5, transparent: false });
+  const sideMat = new THREE.MeshBasicMaterial({ map: signFace, color: '#6b5c4a', alphaTest: 0.5, transparent: false });
   for (let i = 0; i < 9; i++) plane(21, 3.08, 14.6, 6.12, -0.9 + i * 0.021, sideMat);
-  plane(21, 3.08, 14.6, 6.12, -0.715, new THREE.MeshBasicMaterial({ map: signShape(false), transparent: true, depthWrite: false, color: new THREE.Color(1.16, 1.12, 1.04) }));
+  plane(21, 3.08, 14.6, 6.12, -0.715, new THREE.MeshBasicMaterial({ map: signFace, transparent: true, depthWrite: false, color: new THREE.Color(1.16, 1.12, 1.04) }));
   lamp('#ffe8cc', 24, 12, 9, 6.2, 1.5);
   lamp('#ffe8cc', 24, 12, 20, 6.2, 1.5);
 
@@ -866,6 +879,25 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     });
   }
 
+  /* ── Unbewegte Einzelteile zusammenfassen: gleiches Material und gleiche Form = ein Draw-Call ── */
+  const groups = new Map();
+  for (const m of world.children) {
+    if (!m.isMesh || m.isInstancedMesh || (m.geometry !== unitBox && m.geometry !== unitCyl)) continue;
+    if (m.material.transparent || notMirrored.includes(m)) continue;
+    const id = `${m.geometry.id}-${m.material.id}-${m.castShadow}`;
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id).push(m);
+  }
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const { geometry, material, castShadow } = list[0];
+    const mesh = new THREE.InstancedMesh(geometry, material, list.length);
+    list.forEach((m, i) => { m.updateMatrix(); mesh.setMatrixAt(i, m.matrix); });
+    mesh.castShadow = mesh.receiveShadow = castShadow;
+    world.remove(...list);
+    world.add(mesh);
+  }
+
   /* ── Schnee ── Glas, Räume, Decals und Fahrbahnmarkierungen bleiben ausgenommen */
   const snowed = new Set(notMirrored.filter(m => m.isInstancedMesh).map(m => m.material));
   world.traverse(o => {
@@ -876,6 +908,19 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
       snowOn(m, climate, key === 'wet');
       snowed.add(m);
     }
+  });
+  /* Lampen außer Reichweite überspringen: gleiches Bild, deutlich weniger Rechenarbeit je Bildpunkt */
+  const lit = new Set();
+  world.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) lit.add(m); });
+  lit.forEach(m => {
+    const compile = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (shader, r) => {
+      compile.call(m, shader, r);
+      shader.fragmentShader = shader.fragmentShader.replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
+        #undef RE_Direct
+        #define RE_Direct(l, p, n, v, c, m, r) if (l.visible) RE_Direct_Physical(l, p, n, v, c, m, r)`);
+    };
+    m.customProgramCacheKey = () => `${key}-reichweite`;
   });
   const flakes = snowfall(climate, window.innerWidth < 700 ? 8000 : 14000);
   world.add(flakes);
@@ -925,6 +970,10 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
   /* ── Bildausgabe: Kantenglättung, Leuchten heller Flächen, Tonwerte ── */
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new THREE.EffectComposer(renderer, target);
+  /* Nur der Puffer, in den die Szene gezeichnet wird, braucht Kantenglättung und Tiefe.
+     Der andere trägt fertige Bilder; so entfällt fast die Hälfte des Grafikspeichers. */
+  composer.renderTarget1.samples = 0;
+  composer.renderTarget1.depthBuffer = false;
   composer.addPass(new THREE.RenderPass(scene, camera));
   composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(4, 4), 0.22, 0.5, 1));
   composer.addPass(new THREE.OutputPass());
@@ -942,12 +991,16 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     mirrorCamera.projectionMatrix.copy(camera.projectionMatrix);
     mirrorCamera.projectionMatrix.elements[9] *= -1;
     mirrorCamera.projectionMatrixInverse.copy(mirrorCamera.projectionMatrix).invert();
+    const snowing = flakes.visible, raining = drops.visible;
+    flakes.visible = drops.visible = false;
     notMirrored.forEach(m => { m.visible = false; });
     renderer.setRenderTarget(mirrorTarget);
     renderer.clear();
     renderer.render(scene, mirrorCamera);
     renderer.setRenderTarget(null);
     notMirrored.forEach(m => { m.visible = true; });
+    flakes.visible = snowing;
+    drops.visible = raining;
   }
 
   /* Rundumbild der fertigen Szene vom Hof aus: Darin spiegeln sich Lack und Felgen */
@@ -986,7 +1039,8 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
   let gate = 0, gateNow = 0, tour = 0, tourNow = 0;
   let torchOn = false;
   let running = false, raf = 0, last = 0, first = true;
-  let quality = 1, slow = 0, frames = 0, clock = 0;
+  let clock = 0, drawn = 0;
+  let level = 0, times = [], warmup = 0, slowRuns = 0, fullTime = 0, settled = false;
 
   const read = (name, out) => {
     const s = STATIONS[name] || STATIONS.gelaende;
@@ -998,7 +1052,8 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     portrait = w / h < 0.9;
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5) * quality;
+    /* Sehr große Bildschirme von Anfang an begrenzen, statt später sichtbar herunterzuschalten */
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.max(1, Math.sqrt(MAX_PIXELS / (w * h)))) * LEVELS[level].scale;
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     composer.setPixelRatio(ratio);
@@ -1075,28 +1130,54 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     beacon.material.opacity = reducedMotion ? 0.5 : 0.18 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(clock * 2.2), 4);
     grade.uniforms.time.value = clock % 7;
 
-    if (mirror.uMirrorOn.value) renderMirror();
+    if (!running || drawn++ % LEVELS[level].mirror === 0) renderMirror();
     composer.render(dt);
     if (first) { first = false; renderer.shadowMap.autoUpdate = false; }
   }
 
+  /* Schwache Grafik: in kleinen Schritten sparen, nie bis zu sichtbaren Pixeln.
+     Ausgewertet werden je 60 Bilder ohne die langsamsten 10 % (einzelne Ruckler zählen nicht).
+     Gleichmäßige 30 Bilder je Sekunde, etwa im Stromsparmodus, gelten als gut genug. */
+  function adapt(ms) {
+    if (settled || ++warmup < 90) return;
+    times.push(ms);
+    if (times.length < 60) return;
+    const mean = times.sort((a, b) => a - b).slice(0, 54).reduce((a, b) => a + b) / 54;
+    times = [];
+    slowRuns = mean > 36 ? slowRuns + 1 : 0;
+    if (slowRuns < 2) return;
+    slowRuns = 0;
+    if (!level) fullTime = mean;
+    if (level < LEVELS.length - 1) level++;
+    else {
+      settled = true;
+      /* Sparen half nicht, die Bremse liegt also nicht an der Grafik: zurück zur vollen Qualität */
+      if (mean < fullTime * 0.9) return;
+      level = 0;
+    }
+    resize();
+  }
+
   function loop(t) {
     if (!running) return;
-    const dt = Math.min((t - last) / 1000 || 0.016, 0.1);
-    last = t;
-    draw(dt);
-    /* Schwache Grafik: erst Auflösung senken, dann Spiegelung weglassen */
-    slow += dt;
-    if (++frames === 50) {
-      if (slow / frames > 0.024) {
-        if (quality > 0.9) { quality = 0.75; resize(); }
-        else if (mirror.uMirrorOn.value) mirror.uMirrorOn.value = 0;
-        else if (quality > 0.5) { quality *= 0.75; resize(); }
-      }
-      slow = frames = 0;
-    }
     raf = requestAnimationFrame(loop);
+    /* 120-Hz-Bildschirme: jedes zweite Bild genügt und hält das Gerät kühl */
+    const ms = t - last;
+    if (ms < 9.5) return;
+    last = t;
+    /* vor dem Zeichnen, denn eine neue Größe leert das Bild */
+    adapt(ms);
+    draw(Math.min(ms / 1000, 0.1));
   }
+
+  /* Grafikspeicher entzogen: solange das Standbild zeigen, danach alles Vorberechnete neu aufbauen */
+  canvas.addEventListener('webglcontextlost', () => { canvas.style.visibility = 'hidden'; });
+  canvas.addEventListener('webglcontextrestored', () => {
+    applySun();
+    reflectCars();
+    draw(0);
+    canvas.style.visibility = '';
+  });
 
   /* Uhr mitlaufen lassen: erst neu rechnen, wenn sich sichtbar etwas geändert hat */
   const timer = setInterval(() => {
@@ -1123,7 +1204,7 @@ export function createScene(canvas, { reducedMotion = false, showRoute = false, 
     setGate(v) { gate = clamp(v, 0, 1); if (!running) draw(0); },
     setTour(v) { tour = clamp(v, 0, 1); if (!running) draw(0); },
     /* Dauerbetrieb nur ohne „Bewegung reduzieren“, sonst Einzelbilder */
-    start() { if (running || reducedMotion) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); },
+    start() { if (running || reducedMotion) return; running = true; last = performance.now(); warmup = slowRuns = 0; times = []; raf = requestAnimationFrame(loop); },
     stop() { running = false; cancelAnimationFrame(raf); },
     dispose() { this.stop(); clearInterval(timer); envTarget.dispose(); probeTarget.dispose(); mirrorTarget.dispose(); composer.dispose(); renderer.dispose(); }
   };
