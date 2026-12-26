@@ -1,4 +1,4 @@
-import { initMotion, setLabel, burst } from './bewegung.js?v=6c1bccf4';
+import { initMotion, setLabel, burst } from './bewegung.js?v=bdb3ed59';
 
 /* Seitenlogik: Menü, 3D-Bühne, Dienstausweis, Tipps, Kontaktformular.
    Jeder Teil läuft nur, wenn seine Elemente auf der Seite sind. */
@@ -20,7 +20,7 @@ function initExtras() {
   const near = (el, run) => el && new IntersectionObserver((entries, io) => {
     if (entries[0].isIntersecting) { io.disconnect(); run(); }
   }, { rootMargin: '60%' }).observe(el);
-  near($('.sky'), async () => (await import('./himmel.js?v=6c1bccf4')).initSky(motion.matches));
+  near($('.sky'), async () => (await import('./himmel.js?v=bdb3ed59')).initSky(motion.matches));
   near($('.usp'), () => { if (!motion.matches) $$('[data-hand]').forEach(writeByHand); });
 }
 
@@ -118,7 +118,7 @@ function initStage() {
       el.append(canvas);
       /* Schilder in der Szene brauchen die Schrift, bevor sie gezeichnet werden */
       const [{ createScene }] = await Promise.all([
-        import('./scene.js?v=6c1bccf4'),
+        import('./scene.js?v=bdb3ed59'),
         document.fonts.load('650 40px "Bricolage Grotesque"').catch(() => {})
       ]);
       api = createScene(canvas, { reducedMotion: motion.matches, showRoute: el.hasAttribute('data-route'), sign: el.dataset.schild });

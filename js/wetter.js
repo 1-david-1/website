@@ -7,7 +7,7 @@
      ?zeit=13:00        Uhrzeit (deutsche Zeit)
      ?datum=07-15       Monat-Tag
      ?wetter=schnee     oder ?wetter=regen                                    */
-import * as THREE from './vendor/three.min.js?v=6c1bccf4';
+import * as THREE from './vendor/three.min.js?v=bdb3ed59';
 
 const clamp = v => Math.min(Math.max(v, 0), 1);
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
