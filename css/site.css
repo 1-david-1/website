@@ -440,19 +440,19 @@ html:not(.js) .menue, html:not(.js) .menue-tafel { display: block; position: rel
 .eckdaten dt { color: var(--leise); }
 
 /* ── Versprechen in Handschrift ── */
-.usp { overflow: hidden; background: var(--gruen); color: var(--nacht); }
-.usp > .breite { padding-block: clamp(5rem, 11vw, 10rem) clamp(4rem, 8vw, 7rem); }
-.hand { font: 400 clamp(1.6rem, 10.2vw, 11rem)/1.12 var(--f-hand); letter-spacing: 0; text-wrap: nowrap; transform: rotate(-2.5deg); transform-origin: left; }
+.usp { overflow: hidden; background: var(--tanne); color: var(--weiss); }
+.usp > .breite { padding-block: var(--luft); }
+.hand { font: 400 clamp(1.6rem, 9vw, 9rem)/1.12 var(--f-hand); letter-spacing: 0; text-wrap: nowrap; transform: rotate(-1.5deg); transform-origin: left; }
 .hand-zeile { display: block; width: fit-content; }
-.hand-zeile:last-child { position: relative; margin-left: clamp(1rem, 11vw, 11rem); }
+.hand-zeile:last-child { position: relative; }
 .hand-zeile svg { height: 1.02em; width: auto; max-width: none; overflow: visible; }
 .hand-zeile[data-hand="2"] svg { height: .8em; margin-top: .22em; }
-.hand-zeile:last-child::after { content: ''; position: absolute; left: -2%; right: -3%; bottom: -.3em; height: .28em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath d='M5 13C90 4 230 3 395 7c-110 2-210 5-300 13 90-5 180-6 250-4' fill='none' stroke='%23ffd645' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.hand-zeile:last-child::after { content: ''; position: absolute; left: -2%; right: -3%; bottom: -.3em; height: .28em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath d='M5 13C90 4 230 3 395 7c-110 2-210 5-300 13 90-5 180-6 250-4' fill='none' stroke='%231dba6e' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 .hand .fuellung { fill: currentColor; }
 .hand .zug { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.usp-notiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); max-width: 66rem; margin-top: clamp(3.5rem, 6vw, 5.5rem); }
-.usp-notiz p { color: var(--nacht); }
-.usp-notiz .lead { font-weight: 600; }
+.usp-notiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); margin-top: clamp(3rem, 5vw, 4.5rem); padding-top: clamp(1.75rem, 3vw, 2.5rem); border-top: 1px solid #2f5c45; }
+.usp-notiz p { max-width: 34rem; color: #c5d3cb; }
+.usp-notiz .lead { color: var(--weiss); }
 
 @media (prefers-reduced-motion: no-preference) {
   .js .usp .fuellung { opacity: 0; }
@@ -653,7 +653,6 @@ html:not(.js) .menue, html:not(.js) .menue-tafel { display: block; position: rel
   .eckdaten { justify-content: space-between; gap: 1.25rem; }
   .eckdaten dd { font-size: clamp(1.7rem, 8.4vw, 3.5rem); }
   .hand { font-size: 11.6vw; }
-  .hand-zeile:last-child { margin-left: 6vw; }
   .rundgang--fenster .halt:not(.halt--gross) .halt-text > * + * { margin-top: .85rem; }
   .rundgang--fenster .halt-text .lead { max-width: 36rem; font-size: clamp(1rem, .85rem + .7vw, 1.2rem); line-height: 1.5; }
   .rundgang--fenster .halt:not(.halt--gross) .halt-text > .knopf { margin-top: 1.25rem; }

@@ -5,7 +5,7 @@
    diese Fläche, dadurch bleiben sie aus jeder Entfernung scharf.
    x = vorn, y = oben, z = Seite.
    ========================================================================== */
-import * as THREE from './vendor/three.min.js?v=bdb3ed59';
+import * as THREE from './vendor/three.min.js?v=56ed9ded';
 
 /* Umrisse als [x, Wert]: top = Dachlinie, belt = Gürtellinie, half = halbe Breite, low = Unterkante */
 const MODELS = {
